@@ -20,9 +20,6 @@ export const StyledBadge = styled.span<{
   cursor: default;
   border-radius: ${({ theme }) => theme.radius.md};
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 20ch;
 
   ${({ $size, theme }) => {
     const sizes: Record<BadgeSize, ReturnType<typeof css>> = {
