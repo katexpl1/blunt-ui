@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { ModalSize } from "../Modal";
 
 export type ConfirmVariant = "default" | "danger";
@@ -12,6 +13,8 @@ export interface ConfirmDialogProps {
   size?: ModalSize;
   onConfirm: () => void;
   onCancel: () => void;
+  className?: string;
+  style?: CSSProperties;
 }
 
 export interface ConfirmOptions {

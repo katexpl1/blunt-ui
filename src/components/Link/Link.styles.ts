@@ -4,10 +4,10 @@ import type { LinkVariant } from "./Link.types";
 export const StyledLink = styled.a<{ $variant: LinkVariant }>`
   text-decoration: underline;
   text-underline-offset: 2px;
-  transition: color 0.15s;
+  transition: color ${({ theme }) => theme.transitions.fast};
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary[500]};
+    outline: 2px solid ${({ theme }) => theme.colors.focusRing};
     outline-offset: 2px;
     border-radius: 2px;
   }
@@ -15,15 +15,15 @@ export const StyledLink = styled.a<{ $variant: LinkVariant }>`
   ${({ $variant, theme }) => {
     const styles: Record<LinkVariant, ReturnType<typeof css>> = {
       ["default"]: css`
-        color: ${theme.colors.primary[500]};
+        color: ${theme.colors.accent};
         &:hover {
-          color: ${theme.colors.primary[700]};
+          color: ${theme.colors.accentHover};
         }
       `,
       ["subtle"]: css`
-        color: ${theme.colors.neutral[500]};
+        color: ${theme.colors.textMuted};
         &:hover {
-          color: ${theme.colors.neutral[900]};
+          color: ${theme.colors.text};
         }
       `,
     };

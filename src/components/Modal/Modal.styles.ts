@@ -35,16 +35,11 @@ export const Backdrop = styled.div<{ $closing: boolean }>`
 
 export const Dialog = styled.div<{ $size: ModalSize; $closing: boolean }>`
   position: relative;
-  background: ${({ theme }) => theme.colors.neutral[0]};
-  border-radius: ${({ theme }) => theme.radius.md};
-  box-shadow: ${({ theme }) =>
-    theme.brutalism
-      ? `${theme.brutalism.shadowOffset} ${theme.brutalism.shadowOffset} 0 ${theme.colors.neutral[900]}`
-      : "0 20px 60px rgba(0,0,0,0.3)"};
-  border: ${({ theme }) =>
-    theme.brutalism
-      ? `${theme.brutalism.borderWidth} solid ${theme.colors.neutral[900]}`
-      : "none"};
+  background: ${({ theme }) => theme.colors.surfaceRaised};
+  border-radius: ${({ theme }) => theme.radius.lg};
+  box-shadow: ${({ theme }) => theme.shadows.lg};
+  border: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.border};
   display: flex;
   flex-direction: column;
   max-height: 90vh;
@@ -80,8 +75,9 @@ export const ModalHeader = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing[2]};
-  padding: ${({ theme }) => theme.spacing[4]};
-  border-bottom: 1px solid ${({ theme }) => theme.colors.neutral[200]};
+  padding: ${({ theme }) => `${theme.spacing[3]} ${theme.spacing[4]}`};
+  border-bottom: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.border};
   flex-shrink: 0;
 `;
 
@@ -104,17 +100,18 @@ export const CloseButton = styled.button`
   background: none;
   cursor: pointer;
   border-radius: ${({ theme }) => theme.radius.md};
-  font-size: 20px;
-  line-height: 1;
-  color: ${({ theme }) => theme.colors.neutral[500]};
+  color: ${({ theme }) => theme.colors.textMuted};
+  transition:
+    background-color ${({ theme }) => theme.transitions.fast},
+    color ${({ theme }) => theme.transitions.fast};
 
   &:hover {
-    background-color: ${({ theme }) => theme.colors.neutral[100]};
-    color: ${({ theme }) => theme.colors.neutral[900]};
+    background-color: ${({ theme }) => theme.colors.surfaceSunken};
+    color: ${({ theme }) => theme.colors.text};
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary[500]};
+    outline: 2px solid ${({ theme }) => theme.colors.focusRing};
     outline-offset: 2px;
   }
 `;
@@ -131,6 +128,7 @@ export const ModalFooter = styled.div`
   justify-content: flex-end;
   gap: ${({ theme }) => theme.spacing[2]};
   padding: ${({ theme }) => theme.spacing[4]};
-  border-top: 1px solid ${({ theme }) => theme.colors.neutral[200]};
+  border-top: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.border};
   flex-shrink: 0;
 `;

@@ -170,6 +170,7 @@ export const WithPagination: Story = {
           const av = a[sort.key as keyof typeof a];
           const bv = b[sort.key as keyof typeof b];
           const cmp = av < bv ? -1 : av > bv ? 1 : 0;
+
           return sort.direction === "asc" ? cmp : -cmp;
         })
       : largeData;
@@ -186,7 +187,7 @@ export const WithPagination: Story = {
         pageSize={pageSize}
         pageSizeOptions={[5, 10, 20, 50]}
         onPageSizeChange={handlePageSizeChange}
-        style={{ maxHeight: 400 }}
+        maxHeight={400}
       />
     );
   },
@@ -207,7 +208,7 @@ export const StickyHeader: Story = {
       {...args}
       columns={columns}
       data={largeData.slice(0, 20)}
-      style={{ maxHeight: 240 }}
+      maxHeight={240}
     />
   ),
   args: { stickyHeader: true, striped: true },

@@ -12,7 +12,6 @@ export const CheckboxLabel = styled.label<{ $disabled?: boolean }>`
   align-items: center;
   gap: ${({ theme }) => theme.spacing[2]};
   cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
-  opacity: ${({ $disabled }) => ($disabled ? 0.6 : 1)};
 `;
 
 export const HiddenInput = styled.input`
@@ -42,17 +41,28 @@ export const CheckboxBox = styled.div<{
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: ${({ theme }) => theme.radius.md};
-  border: ${({ theme }) => theme.brutalism?.borderWidth ?? "2px"} solid
-    ${({ $error, $borderColor, theme }) =>
-      $error
-        ? theme.colors.error[500]
-        : ($borderColor ?? theme.colors.neutral[900])};
-  background-color: ${({ $checked, $color, theme }) =>
-    $checked ? ($color ?? theme.colors.primary[500]) : theme.colors.neutral[0]};
+  border-radius: ${({ theme }) => theme.radius.sm};
+  color: ${({ $checkColor, $disabled, theme }) =>
+    $disabled
+      ? theme.colors.textSubtle
+      : ($checkColor ?? theme.colors.textOnAccent)};
+  border: ${({ theme }) => theme.borders.thick} solid
+    ${({ $error, $checked, $disabled, $borderColor, theme }) =>
+      $disabled
+        ? theme.colors.surfaceMuted
+        : $error
+          ? theme.colors.danger.solid
+          : ($borderColor ??
+            ($checked ? theme.colors.accent : theme.colors.border))};
+  background-color: ${({ $checked, $disabled, $error, $color, theme }) =>
+    $disabled
+      ? theme.colors.surfaceMuted
+      : $checked
+        ? ($color ?? ($error ? theme.colors.danger.solid : theme.colors.accent))
+        : theme.colors.surface};
   transition:
-    background-color 0.1s,
-    border-color 0.1s;
+    background-color ${({ theme }) => theme.transitions.fast},
+    border-color ${({ theme }) => theme.transitions.fast};
 
   ${({ $size = "md", theme }) => {
     const sizes: Record<CheckboxSize, ReturnType<typeof css>> = {
@@ -68,31 +78,36 @@ export const CheckboxBox = styled.div<{
 
     return sizes[$size];
   }}
-
-  ${({ $checked, $checkColor }) =>
-    $checked &&
-    css`
-      &::after {
-        content: "";
-        display: block;
-        width: 5px;
-        height: 9px;
-        border: 2px solid ${$checkColor ?? "currentColor"};
-        border-top: none;
-        border-left: none;
-        transform: rotate(45deg) translate(-1px, -1px);
-      }
-    `}
 `;
 
-export const LabelText = styled.span<{ $size?: CheckboxSize }>`
-  font-size: ${({ $size = "md", theme }) =>
-    $size === "sm" ? theme.fontSizes.sm : theme.fontSizes.md};
+/* Centered SVG check that springs in when checked. */
+export const CheckMark = styled.svg<{ $checked?: boolean }>`
+  width: 68%;
+  height: 68%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: ${({ $checked }) => ($checked ? 1 : 0)};
+  transform: scale(${({ $checked }) => ($checked ? 1 : 0.4)});
+  transition:
+    opacity 0.12s ease,
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+export const LabelText = styled.span<{
+  $size?: CheckboxSize;
+  $disabled?: boolean;
+}>`
+  font-size: ${({ theme }) => theme.fontSizes.sm};
   font-weight: ${({ theme }) => theme.fontWeights.medium};
+  color: ${({ $disabled, theme }) =>
+    $disabled ? theme.colors.textSubtle : "inherit"};
 `;
 
-export const HelperText = styled.span<{ $error?: boolean }>`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ $error, theme }) =>
-    $error ? theme.colors.error[500] : theme.colors.neutral[500]};
-`;
+export { FieldHelperText as HelperText } from "../shared/field.styles";

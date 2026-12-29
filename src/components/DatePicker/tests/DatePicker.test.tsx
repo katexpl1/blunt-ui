@@ -256,6 +256,7 @@ describe("DatePicker range mode", () => {
 
   it("first click sets from date and keeps calendar open", () => {
     const onChange = jest.fn();
+
     render(
       <DatePicker
         mode="range"
@@ -278,6 +279,7 @@ describe("DatePicker range mode", () => {
 
   it("second click sets to date and closes calendar", () => {
     const onChange = jest.fn();
+
     render(
       <DatePicker
         mode="range"
@@ -303,6 +305,7 @@ describe("DatePicker range mode", () => {
 
   it("swaps dates when second click is before first", () => {
     const onChange = jest.fn();
+
     render(
       <DatePicker
         mode="range"
@@ -329,6 +332,7 @@ describe("DatePicker range mode", () => {
 
   it("clears both dates when clear button is clicked in range mode", () => {
     const onChange = jest.fn();
+
     render(
       <DatePicker
         mode="range"
@@ -381,6 +385,7 @@ describe("DatePicker range mode", () => {
 
   it("clears both and resets phase when same date is clicked twice", () => {
     const onChange = jest.fn();
+
     render(
       <DatePicker
         mode="range"

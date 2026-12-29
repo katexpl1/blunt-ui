@@ -8,7 +8,7 @@ export interface RadioProps extends Omit<
 > {
   label?: string;
   size?: RadioSize;
-  error?: boolean;
+  error?: boolean | string;
   helperText?: string;
   color?: string;
   borderColor?: string;

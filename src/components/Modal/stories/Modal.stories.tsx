@@ -73,6 +73,7 @@ export const WithFooter: Story = {
 };
 
 export const Sizes: Story = {
+  parameters: { controls: { disable: true } },
   render: () => {
     const sizes: ModalSize[] = ["sm", "md", "lg"];
     const [openSize, setOpenSize] = useState<ModalSize | null>(null);

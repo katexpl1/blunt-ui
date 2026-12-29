@@ -18,6 +18,15 @@ describe("Checkbox component", () => {
     expect(screen.getByRole("checkbox")).toBeChecked();
   });
 
+  it("sets the native indeterminate state", () => {
+    render(<Checkbox label="Select all" indeterminate />);
+
+    const input = screen.getByRole("checkbox") as HTMLInputElement;
+
+    expect(input.indeterminate).toBe(true);
+    expect(input).not.toBeChecked();
+  });
+
   it("is disabled when disabled prop is set", () => {
     render(<Checkbox label="Accept" disabled />);
     expect(screen.getByRole("checkbox")).toBeDisabled();
@@ -25,6 +34,7 @@ describe("Checkbox component", () => {
 
   it("calls onChange when clicked", () => {
     const handleChange = jest.fn();
+
     render(<Checkbox label="Accept" onChange={handleChange} />);
     fireEvent.click(screen.getByRole("checkbox"));
     expect(handleChange).toHaveBeenCalledTimes(1);

@@ -11,6 +11,9 @@ export function Editable({
   onCancel,
   placeholder = "Click to edit",
   disabled = false,
+  className,
+  style,
+  ref,
 }: EditableProps) {
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState(defaultValue);
@@ -21,7 +24,9 @@ export function Editable({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const startEditing = () => {
-    if (disabled) return;
+    if (disabled) {
+      return;
+    }
     setDraft(currentValue);
     setIsEditing(true);
     setTimeout(() => {
@@ -31,7 +36,9 @@ export function Editable({
   };
 
   const commit = () => {
-    if (!isControlled) setInternalValue(draft);
+    if (!isControlled) {
+      setInternalValue(draft);
+    }
     onChange?.(draft);
     onSubmit?.(draft);
     setIsEditing(false);
@@ -52,7 +59,7 @@ export function Editable({
 
   if (isEditing) {
     return (
-      <Wrapper>
+      <Wrapper ref={ref} className={className} style={style}>
         <EditInput
           ref={inputRef}
           value={draft}
@@ -67,7 +74,7 @@ export function Editable({
   }
 
   return (
-    <Wrapper>
+    <Wrapper ref={ref} className={className} style={style}>
       <Preview
         role={disabled ? undefined : "button"}
         tabIndex={disabled ? undefined : 0}

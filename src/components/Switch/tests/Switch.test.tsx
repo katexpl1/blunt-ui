@@ -27,6 +27,7 @@ describe("Switch component", () => {
 
   it("calls onChange when clicked", () => {
     const handleChange = jest.fn();
+
     render(<Switch label="Dark mode" onChange={handleChange} />);
     fireEvent.click(screen.getByRole("switch"));
     expect(handleChange).toHaveBeenCalledTimes(1);

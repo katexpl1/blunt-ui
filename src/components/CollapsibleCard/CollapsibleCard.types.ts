@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 
 export interface CollapsibleCardProps {
   title: string;
@@ -9,4 +9,7 @@ export interface CollapsibleCardProps {
   subtitle?: string;
   headerActions?: ReactNode;
   accentColor?: string;
+  className?: string;
+  style?: CSSProperties;
+  ref?: Ref<HTMLDivElement>;
 }

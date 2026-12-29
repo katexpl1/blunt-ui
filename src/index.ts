@@ -62,6 +62,11 @@ export { Checkbox } from "./components/Checkbox";
 export type { CheckboxProps, CheckboxSize } from "./components/Checkbox";
 export { Radio } from "./components/Radio";
 export type { RadioProps, RadioSize } from "./components/Radio";
+export { RadioGroup } from "./components/RadioGroup";
+export type {
+  RadioGroupProps,
+  RadioGroupOrientation,
+} from "./components/RadioGroup";
 export { Switch } from "./components/Switch";
 export type { SwitchProps, SwitchSize } from "./components/Switch";
 export { Link } from "./components/Link";
@@ -100,9 +105,12 @@ export type {
 export { DatePicker } from "./components/DatePicker";
 export type { DatePickerProps, DatePickerSize } from "./components/DatePicker";
 export {
+  defaultTheme,
+  createTheme,
   neoBrutalTheme,
   createNeoBrutalTheme,
   ThemeProvider,
   GlobalStyles,
+  tokens,
 } from "./themes";
-export type { Theme } from "./themes";
+export type { Theme, StatusColor } from "./themes";

@@ -24,6 +24,7 @@ type Story = StoryObj<typeof Radio>;
 export const Default: Story = {
   render: (args) => {
     const [value, setValue] = useState("");
+
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <Radio
@@ -56,6 +57,7 @@ export const Default: Story = {
 export const WithHelperText: Story = {
   render: (args) => {
     const [checked, setChecked] = useState(false);
+
     return (
       <Radio
         {...args}
@@ -70,6 +72,7 @@ export const WithHelperText: Story = {
 export const WithError: Story = {
   render: (args) => {
     const [checked, setChecked] = useState(false);
+
     return (
       <Radio
         {...args}
@@ -92,6 +95,7 @@ export const Disabled: Story = {
 export const Small: Story = {
   render: (args) => {
     const [checked, setChecked] = useState(false);
+
     return (
       <Radio
         {...args}

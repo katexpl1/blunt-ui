@@ -26,6 +26,7 @@ describe("Spinner", () => {
 
   it("renders all sizes without errors", () => {
     const { rerender } = render(<Spinner size="sm" />);
+
     rerender(<Spinner size="md" />);
     rerender(<Spinner size="lg" />);
     expect(screen.getByRole("status")).toBeInTheDocument();
@@ -33,6 +34,7 @@ describe("Spinner", () => {
 
   it("renders all weights without errors", () => {
     const { rerender } = render(<Spinner weight="thin" />);
+
     rerender(<Spinner weight="normal" />);
     rerender(<Spinner weight="bold" />);
     expect(screen.getByRole("status")).toBeInTheDocument();

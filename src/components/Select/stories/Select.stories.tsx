@@ -7,6 +7,8 @@ const meta: Meta<typeof Select> = {
   title: "Components/Select",
   component: Select,
   argTypes: {
+    label: { control: "text" },
+    helperText: { control: "text" },
     size: {
       control: "select",
       options: ["sm", "md", "lg"] satisfies SelectSize[],
@@ -40,7 +42,17 @@ export const Default: Story = {
   },
 };
 
+export const WithLabel: Story = {
+  args: {
+    options: countryOptions,
+    placeholder: "Please, pick a country",
+    label: "Country",
+    helperText: "Where you are currently based.",
+  },
+};
+
 export const Sizes: Story = {
+  parameters: { controls: { disable: true } },
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
       <Select options={countryOptions} placeholder="small" size="sm" />
@@ -51,6 +63,7 @@ export const Sizes: Story = {
 };
 
 export const Variants: Story = {
+  parameters: { controls: { disable: true } },
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
       <Select
@@ -76,11 +89,12 @@ export const WithError: Story = {
 };
 
 export const Clearable: Story = {
-  render: () => {
+  render: (args) => {
     const [value, setValue] = useState("");
 
     return (
       <Select
+        {...args}
         options={countryOptions}
         placeholder="Please, pick a country"
         value={value}

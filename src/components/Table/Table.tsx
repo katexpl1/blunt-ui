@@ -49,6 +49,7 @@ export function Table<
   bordered,
   stickyHeader,
   stickyPagination,
+  maxHeight,
   caption,
   emptyMessage = "No data",
   loading,
@@ -208,7 +209,10 @@ export function Table<
           <Select
             size="sm"
             value={String(pageSize)}
-            options={pageSizeOptions!.map((o) => ({ value: String(o), label: String(o) }))}
+            options={pageSizeOptions!.map((o) => ({
+              value: String(o),
+              label: String(o),
+            }))}
             onChange={(e) => onPageSizeChange?.(Number(e.target.value))}
             aria-label="Rows per page"
           />
@@ -259,15 +263,17 @@ export function Table<
     </PaginationBar>
   );
 
+  const scrollable = !!(stickyHeader || stickyPagination);
+
   return (
     <TableWrapper
       $borderColor={borderColor}
-      $stickyPagination={stickyPagination}
+      $scrollable={scrollable}
       className={className}
       style={style}
     >
-      {stickyPagination ? (
-        <TableScrollArea>{tableContent}</TableScrollArea>
+      {scrollable ? (
+        <TableScrollArea $maxHeight={maxHeight}>{tableContent}</TableScrollArea>
       ) : (
         tableContent
       )}

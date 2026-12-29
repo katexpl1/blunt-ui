@@ -87,6 +87,7 @@ export const WithMinMax: Story = {
 };
 
 export const Sizes: Story = {
+  parameters: { controls: { disable: true } },
   render: () => {
     const [sm, setSm] = useState("");
     const [md, setMd] = useState("");
@@ -121,8 +122,14 @@ export const Sizes: Story = {
 };
 
 export const Disabled: Story = {
-  render: () => (
-    <DatePicker name="date" value="2024-06-15" onChange={() => {}} disabled />
+  render: (args) => (
+    <DatePicker
+      {...args}
+      name="date"
+      value="2024-06-15"
+      onChange={() => {}}
+      disabled
+    />
   ),
 };
 

@@ -8,10 +8,12 @@ export const GlobalStyles = createGlobalStyle`
   }
 
   html, body {
-    font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    font-family: ${({ theme }) => theme.fonts.sans};
     font-size: ${({ theme }) => theme.fontSizes.md};
-    color: ${({ theme }) => theme.colors.neutral[900]};
-    background-color: ${({ theme }) => theme.colors.neutral[0]};
+    line-height: ${({ theme }) => theme.lineHeights.normal};
+    color: ${({ theme }) => theme.colors.text};
+    background-color: ${({ theme }) => theme.colors.surface};
+    -webkit-font-smoothing: antialiased;
   }
 
   button, input, select, textarea {

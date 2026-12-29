@@ -28,6 +28,7 @@ export const External: Story = {
 };
 
 export const InlineText: Story = {
+  parameters: { controls: { disable: true } },
   render: () => (
     <p>
       Read the <Link href="#">Documentation</Link> or check out the{" "}

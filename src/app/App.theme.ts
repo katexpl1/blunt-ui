@@ -1,0 +1,75 @@
+import type { Theme } from "../themes";
+import type { AccentPreset } from "./App.consts";
+
+export function makeTheme(preset: AccentPreset): Theme {
+  return {
+    colors: {
+      surface: "#f7efe1",
+      surfaceRaised: "#fffdf8",
+      surfaceSunken: "#efe4d2",
+      surfaceHover: "#e7dac3",
+      surfaceMuted: "#e7dac3",
+      text: "#2a2018",
+      textMuted: "#6c5d4c",
+      textSubtle: "#a08d75",
+      textOnAccent: "#fff8ef",
+      border: "#e6d8c1",
+      borderHover: "#cbb68f",
+      borderStrong: "#8a7458",
+      accent: preset.accent,
+      accentHover: preset.accentHover,
+      accentActive: preset.accentActive,
+      accentSubtle: preset.accentSubtle,
+      focusRing: preset.accent,
+      danger: { solid: "#d6482c", hover: "#b83a21", subtle: "#fbe4dc" },
+      success: { solid: "#2f8f5b", hover: "#257347", subtle: "#e0f3e8" },
+      warning: { solid: "#c87f16", hover: "#a66611", subtle: "#faecd0" },
+      info: { solid: "#2f52e0", hover: "#2441c0", subtle: "#e4e9fb" },
+    },
+    spacing: {
+      0: "0",
+      0.5: "2px",
+      1: "4px",
+      2: "8px",
+      3: "12px",
+      4: "16px",
+      5: "20px",
+      6: "24px",
+      8: "32px",
+      10: "40px",
+      12: "48px",
+      16: "64px",
+    },
+    radius: {
+      none: "0",
+      sm: "8px",
+      md: "14px",
+      lg: "22px",
+      xl: "30px",
+      pill: "9999px",
+    },
+    borders: { thin: "1px", thick: "2px" },
+    shadows: {
+      none: "none",
+      sm: "0 2px 8px rgba(84, 54, 24, 0.07)",
+      md: "0 12px 32px rgba(84, 54, 24, 0.12)",
+      lg: "0 28px 64px rgba(84, 54, 24, 0.16)",
+      focusRing: `0 0 0 4px ${preset.ring}`,
+    },
+    fonts: { sans: '"Space Grotesk", system-ui, -apple-system, sans-serif' },
+    fontSizes: {
+      xs: "12px",
+      sm: "14px",
+      md: "16px",
+      lg: "18px",
+      xl: "24px",
+      "2xl": "32px",
+    },
+    fontWeights: { normal: "400", medium: "500", semibold: "600", bold: "700" },
+    lineHeights: { tight: "1.2", normal: "1.5", relaxed: "1.7" },
+    zIndex: { dropdown: 1000, modal: 1100, toast: 1200 },
+    transitions: { fast: "120ms ease", base: "180ms ease" },
+  };
+}
+
+export const DISPLAY_FONT = '"Bagel Fat One", system-ui, cursive';

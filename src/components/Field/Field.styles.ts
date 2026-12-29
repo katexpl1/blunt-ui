@@ -8,12 +8,11 @@ export const Wrapper = styled.div`
 
 export const FieldLabel = styled.span`
   font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ theme }) => theme.colors.neutral[500]};
-  font-weight: ${({ theme }) =>
-    theme.brutalism ? theme.fontWeights.bold : theme.fontWeights.medium};
+  color: ${({ theme }) => theme.colors.textMuted};
+  font-weight: ${({ theme }) => theme.fontWeights.medium};
 `;
 
 export const Value = styled.span`
   font-size: ${({ theme }) => theme.fontSizes.md};
-  color: ${({ theme }) => theme.colors.neutral[900]};
+  color: ${({ theme }) => theme.colors.text};
 `;

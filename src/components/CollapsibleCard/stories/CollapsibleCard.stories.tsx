@@ -31,7 +31,7 @@ export const Default: Story = {
   args: {
     title: "blunt-ui",
     defaultOpen: true,
-    text: "React component library in neo-brutalism style. Thick borders, offset shadows, zero fluff.",
+    text: "An accessible, token-themeable React component library. Neutral by default, brandable in one line.",
   },
 };
 
@@ -45,7 +45,7 @@ export const WithSubtitle: Story = {
     title: "blunt-ui",
     subtitle: "v0.1.1 · React · TypeScript",
     defaultOpen: true,
-    text: "React component library in neo-brutalism style. Thick borders, offset shadows, zero fluff.",
+    text: "An accessible, token-themeable React component library. Neutral by default, brandable in one line.",
   },
 };
 
@@ -69,7 +69,7 @@ export const WithHeaderActions: Story = {
     title: "blunt-ui",
     subtitle: "v0.1.1",
     defaultOpen: false,
-    text: "React component library in neo-brutalism style. Thick borders, offset shadows, zero fluff.",
+    text: "An accessible, token-themeable React component library. Neutral by default, brandable in one line.",
   },
 };
 
@@ -78,7 +78,14 @@ export const Controlled: Story = {
     const [open, setOpen] = useState(false);
 
     return (
-      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
+          gap: "12px",
+        }}
+      >
         <Button onClick={() => setOpen((v) => !v)}>
           {open ? "Collapse" : "Expand"}
         </Button>
@@ -128,6 +135,6 @@ export const AccentColor: Story = {
     </div>
   ),
   args: {
-    text: "React component library in neo-brutalism style. Thick borders, offset shadows, zero fluff.",
+    text: "An accessible, token-themeable React component library. Neutral by default, brandable in one line.",
   },
 };

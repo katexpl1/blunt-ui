@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FocusEvent, FormEvent } from "react";
 import type { UseFormOptions, UseFormReturn } from "./Form.types";
 
@@ -17,8 +17,6 @@ export function useForm<T extends Record<string, string>>({
 
   const valuesRef = useRef(values);
 
-  valuesRef.current = values;
-
   const runValidate = useCallback(
     (v: T) => {
       if (!validate) {
@@ -36,7 +34,10 @@ export function useForm<T extends Record<string, string>>({
 
   const touchedRef = useRef(touched);
 
-  touchedRef.current = touched;
+  useEffect(() => {
+    valuesRef.current = values;
+    touchedRef.current = touched;
+  });
 
   const handleChange = useCallback(
     (

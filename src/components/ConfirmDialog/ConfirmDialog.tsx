@@ -1,6 +1,6 @@
 import { Button } from "../Button";
 import { Modal } from "../Modal";
-import { ConfirmMessage, DangerButton } from "./ConfirmDialog.styles";
+import { ConfirmMessage } from "./ConfirmDialog.styles";
 import type { ConfirmDialogProps } from "./ConfirmDialog.types";
 
 export function ConfirmDialog({
@@ -13,6 +13,8 @@ export function ConfirmDialog({
   size = "sm",
   onConfirm,
   onCancel,
+  className,
+  style,
 }: ConfirmDialogProps) {
   return (
     <Modal
@@ -20,21 +22,20 @@ export function ConfirmDialog({
       onClose={onCancel}
       title={title}
       size={size}
+      className={className}
+      style={style}
       closeOnBackdrop={false}
       footer={
         <>
-          <Button variant="outline" onClick={onCancel}>
+          <Button variant="secondary" onClick={onCancel}>
             {cancelLabel}
           </Button>
-          {variant === "danger" ? (
-            <DangerButton type="button" onClick={onConfirm}>
-              {confirmLabel}
-            </DangerButton>
-          ) : (
-            <Button variant="primary" onClick={onConfirm}>
-              {confirmLabel}
-            </Button>
-          )}
+          <Button
+            variant={variant === "danger" ? "danger" : "primary"}
+            onClick={onConfirm}
+          >
+            {confirmLabel}
+          </Button>
         </>
       }
     >

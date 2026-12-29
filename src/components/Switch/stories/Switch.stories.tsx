@@ -24,6 +24,7 @@ type Story = StoryObj<typeof Switch>;
 export const Default: Story = {
   render: (args) => {
     const [checked, setChecked] = useState(false);
+
     return (
       <Switch
         {...args}
@@ -38,6 +39,7 @@ export const Default: Story = {
 export const Checked: Story = {
   render: (args) => {
     const [checked, setChecked] = useState(true);
+
     return (
       <Switch
         {...args}
@@ -56,6 +58,7 @@ export const Disabled: Story = {
 export const Small: Story = {
   render: (args) => {
     const [checked, setChecked] = useState(false);
+
     return (
       <Switch
         {...args}

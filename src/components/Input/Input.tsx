@@ -63,7 +63,7 @@ export function Input({
       {label && <Label htmlFor={inputId}>{label}</Label>}
 
       <InputContainer $size={size} $variant={variant} $error={!!error}>
-        {leftElement && <Slot>{leftElement}</Slot>}
+        {leftElement && <Slot $side="left">{leftElement}</Slot>}
 
         <StyledInput
           id={inputId}
@@ -86,7 +86,7 @@ export function Input({
           </SlotButton>
         )}
 
-        {rightElement && <Slot>{rightElement}</Slot>}
+        {rightElement && <Slot $side="right">{rightElement}</Slot>}
       </InputContainer>
 
       {hasHint && (

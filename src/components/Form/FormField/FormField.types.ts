@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 
 export interface FormFieldProps {
   label?: string;
@@ -6,4 +6,7 @@ export interface FormFieldProps {
   helperText?: string;
   required?: boolean;
   children: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+  ref?: Ref<HTMLDivElement>;
 }

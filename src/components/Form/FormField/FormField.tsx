@@ -13,6 +13,9 @@ export function FormField({
   helperText,
   required,
   children,
+  className,
+  style,
+  ref,
 }: FormFieldProps) {
   const generatedId = useId();
   const hintId = `${generatedId}-hint`;
@@ -31,7 +34,7 @@ export function FormField({
     : children;
 
   return (
-    <FieldWrapper>
+    <FieldWrapper ref={ref} className={className} style={style}>
       {label && (
         <FieldLabel htmlFor={generatedId}>
           {label}

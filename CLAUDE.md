@@ -106,7 +106,7 @@ Regular components (`Button`, `Modal`, etc.) don't need a provider because they'
   padding: ${({ theme }) => theme.spacing[2]};
   font-weight: ${({ theme }) => theme.fontWeights.semibold};
   font-size: ${({ theme }) => theme.fontSizes.sm};
-  color: ${({ theme }) => theme.colors.neutral[900]};
+  color: ${({ theme }) => theme.colors.text};
 
   // wrong
   padding: 8px;
@@ -114,6 +114,25 @@ Regular components (`Button`, `Modal`, etc.) don't need a provider because they'
   ```
 
 - Exceptions: `padding: 0`, `border`/`outline`/`box-shadow` pixel offsets (e.g. `2px solid`), and functional CSS values like `2.5rem` for icon insets
+
+### Design tokens (two-tier, semantic)
+
+The theme (`src/themes/types.ts`) is the **semantic** tier — components reference
+intent, never raw palette values. Primitive values live in `src/themes/tokens.ts`
+and are only consumed by theme files (`default.ts`, `neo-brutal.ts`).
+
+- **Colours** are semantic: `surface` / `surfaceRaised` / `surfaceSunken` /
+  `surfaceHover`, `text` / `textMuted` / `textSubtle` / `textOnAccent`,
+  `border` (decorative) / `borderStrong` (interactive, meets WCAG 3:1),
+  `accent` / `accentHover` / `accentActive` / `accentSubtle`, `focusRing`, and
+  status colours (`danger`, `success`, `warning`, `info`) each with `.solid` and
+  `.subtle`. **Never** reference `colors.primary`/`colors.neutral[n]` — those are gone.
+- **Structure** is token-driven, one code path for every theme: use
+  `theme.borders.thin|thick`, `theme.shadows.sm|md|lg|focusRing`, and
+  `theme.radius.*`. Do **not** branch on the theme (no `if (theme.brutalism)` —
+  that structural flag was removed). A theme changes appearance through token
+  _values_ alone; neo-brutal is just bold tokens.
+- New themes satisfy the `Theme` interface and are swapped via `ThemeProvider theme={...}`.
 
 ## Exports
 

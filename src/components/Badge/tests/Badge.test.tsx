@@ -11,7 +11,6 @@ describe("Badge", () => {
   it("renders all variants without errors", () => {
     const { rerender } = render(<Badge variant="primary">badge</Badge>);
 
-    rerender(<Badge variant="neutral">badge</Badge>);
     rerender(<Badge variant="success">badge</Badge>);
     rerender(<Badge variant="error">badge</Badge>);
     rerender(<Badge variant="warning">badge</Badge>);

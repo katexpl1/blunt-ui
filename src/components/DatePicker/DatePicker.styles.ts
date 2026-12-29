@@ -15,13 +15,16 @@ export const TriggerContainer = styled.div<{
 }>`
   display: flex;
   align-items: center;
+  border: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.border};
+  background-color: ${({ theme }) => theme.colors.surface};
   border-radius: ${({ theme }) => theme.radius.md};
   cursor: pointer;
   user-select: none;
   min-width: 200px;
   transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+    border-color ${({ theme }) => theme.transitions.fast},
+    box-shadow ${({ theme }) => theme.transitions.fast};
 
   ${({ $size, theme }) => {
     const styles: Record<DatePickerSize, ReturnType<typeof css>> = {
@@ -42,45 +45,43 @@ export const TriggerContainer = styled.div<{
     return styles[$size];
   }}
 
-  ${({ theme }) => {
-    if (theme.brutalism) {
-      return css`
-        border: ${theme.brutalism.borderWidth} solid
-          ${theme.colors.neutral[900]};
-        background-color: ${theme.colors.neutral[0]};
-        box-shadow: 3px 3px 0 ${theme.colors.neutral[900]};
-      `;
-    }
-
-    return css`
-      border: 1px solid ${theme.colors.neutral[400]};
-      background-color: ${theme.colors.neutral[0]};
-    `;
-  }}
-
   ${({ $error, theme }) =>
     $error &&
     css`
-      border-color: ${theme.colors.error[500]};
+      border-color: ${theme.colors.danger.solid};
     `}
 
   ${({ $disabled }) =>
     $disabled &&
     css`
       cursor: not-allowed;
-      opacity: 0.6;
+      opacity: 0.5;
     `}
 
-  &:focus {
+  ${({ $error, $disabled, theme }) =>
+    !$error &&
+    !$disabled &&
+    css`
+      &:hover:not(:focus-visible) {
+        border-color: ${theme.colors.borderHover};
+      }
+    `}
+
+  &:focus-visible {
     outline: none;
-    box-shadow: ${({ theme }) => theme.shadows.focusRing};
+    border-color: ${({ $error, theme }) =>
+      $error ? theme.colors.danger.solid : theme.colors.accent};
+    box-shadow: ${({ $error, theme }) =>
+      $error
+        ? `0 0 0 3px ${theme.colors.danger.subtle}`
+        : theme.shadows.focusRing};
   }
 `;
 
 export const TriggerText = styled.span<{ $hasValue: boolean }>`
   flex: 1;
   color: ${({ $hasValue, theme }) =>
-    $hasValue ? theme.colors.neutral[900] : theme.colors.neutral[400]};
+    $hasValue ? theme.colors.text : theme.colors.textSubtle};
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -90,7 +91,7 @@ export const IconSlot = styled.span`
   display: inline-flex;
   align-items: center;
   margin-left: ${({ theme }) => theme.spacing[2]};
-  color: ${({ theme }) => theme.colors.neutral[500]};
+  color: ${({ theme }) => theme.colors.textMuted};
   flex-shrink: 0;
 `;
 
@@ -102,51 +103,35 @@ export const ClearButton = styled.button`
   background: none;
   border: none;
   cursor: pointer;
-  color: ${({ theme }) => theme.colors.neutral[500]};
+  color: ${({ theme }) => theme.colors.textMuted};
   flex-shrink: 0;
+  transition: color ${({ theme }) => theme.transitions.fast};
 
   &:hover {
-    color: ${({ theme }) => theme.colors.neutral[900]};
+    color: ${({ theme }) => theme.colors.text};
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary[500]};
+    outline: 2px solid ${({ theme }) => theme.colors.focusRing};
     outline-offset: 2px;
     border-radius: 2px;
   }
 `;
 
-export const HelperText = styled.span<{ $error?: boolean }>`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ $error, theme }) =>
-    $error ? theme.colors.error[500] : theme.colors.neutral[500]};
-`;
+export { FieldHelperText as HelperText } from "../shared/field.styles";
 
 export const CalendarPopover = styled.div`
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
-  z-index: ${({ theme }) => theme.zIndex.modal};
-  background: ${({ theme }) => theme.colors.neutral[0]};
-  border-radius: ${({ theme }) => theme.radius.md};
+  z-index: ${({ theme }) => theme.zIndex.dropdown};
+  background: ${({ theme }) => theme.colors.surfaceRaised};
+  border: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.radius.lg};
+  box-shadow: ${({ theme }) => theme.shadows.lg};
   padding: ${({ theme }) => theme.spacing[3]};
   min-width: 280px;
-
-  ${({ theme }) => {
-    if (theme.brutalism) {
-      return css`
-        border: ${theme.brutalism.borderWidth} solid
-          ${theme.colors.neutral[900]};
-        box-shadow: ${theme.brutalism.shadowOffset}
-          ${theme.brutalism.shadowOffset} 0 ${theme.colors.neutral[900]};
-      `;
-    }
-
-    return css`
-      border: 1px solid ${theme.colors.neutral[200]};
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-    `;
-  }}
 `;
 
 export const CalendarHeader = styled.div`
@@ -166,34 +151,27 @@ export const NavButton = styled.button`
   background: none;
   border-radius: ${({ theme }) => theme.radius.md};
   cursor: pointer;
-  color: ${({ theme }) => theme.colors.neutral[600]};
+  color: ${({ theme }) => theme.colors.textMuted};
   padding: 0;
+  transition:
+    background-color ${({ theme }) => theme.transitions.fast},
+    color ${({ theme }) => theme.transitions.fast};
 
   &:hover {
-    background-color: ${({ theme }) => theme.colors.neutral[100]};
-    color: ${({ theme }) => theme.colors.neutral[900]};
+    background-color: ${({ theme }) => theme.colors.surfaceSunken};
+    color: ${({ theme }) => theme.colors.text};
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary[500]};
+    outline: 2px solid ${({ theme }) => theme.colors.focusRing};
     outline-offset: 2px;
   }
-
-  ${({ theme }) =>
-    theme.brutalism &&
-    css`
-      border: ${theme.brutalism.borderWidth} solid ${theme.colors.neutral[900]};
-      &:hover {
-        background-color: ${theme.colors.neutral[100]};
-        transform: translate(1px, 1px);
-      }
-    `}
 `;
 
 export const MonthYear = styled.span`
   font-weight: ${({ theme }) => theme.fontWeights.semibold};
   font-size: ${({ theme }) => theme.fontSizes.md};
-  color: ${({ theme }) => theme.colors.neutral[900]};
+  color: ${({ theme }) => theme.colors.text};
 `;
 
 export const DayGrid = styled.div`
@@ -208,7 +186,7 @@ export const DayHeader = styled.span`
   justify-content: center;
   font-size: ${({ theme }) => theme.fontSizes.xs};
   font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  color: ${({ theme }) => theme.colors.neutral[500]};
+  color: ${({ theme }) => theme.colors.textMuted};
   padding: ${({ theme }) => theme.spacing[1]};
   margin-bottom: ${({ theme }) => theme.spacing[0.5]};
 `;
@@ -231,19 +209,10 @@ export const DayCell = styled.button<{
   cursor: pointer;
   font-size: ${({ theme }) => theme.fontSizes.sm};
   padding: ${({ theme }) => theme.spacing[1]};
-  font-weight: ${({
-    $today,
-    $selected,
-    $rangeStart,
-    $rangeEnd,
-    $inRange,
-    theme,
-  }) =>
+  font-weight: ${({ $today, $selected, $rangeStart, $rangeEnd, theme }) =>
     $today || $selected || $rangeStart || $rangeEnd
       ? theme.fontWeights.semibold
-      : $inRange
-        ? theme.fontWeights.normal
-        : theme.fontWeights.normal};
+      : theme.fontWeights.normal};
   pointer-events: ${({ $currentMonth }) => ($currentMonth ? "auto" : "none")};
 
   color: ${({
@@ -255,16 +224,16 @@ export const DayCell = styled.button<{
     theme,
   }) => {
     if (!$currentMonth) {
-      return theme.colors.neutral[300];
+      return theme.colors.textSubtle;
     }
     if ($selected || $rangeStart || $rangeEnd) {
-      return theme.colors.primary.contrast;
+      return theme.colors.textOnAccent;
     }
     if ($today) {
-      return theme.colors.primary[500];
+      return theme.colors.accent;
     }
 
-    return theme.colors.neutral[900];
+    return theme.colors.text;
   }};
 
   background-color: ${({
@@ -279,10 +248,10 @@ export const DayCell = styled.button<{
       return "transparent";
     }
     if ($selected || $rangeStart || $rangeEnd) {
-      return theme.colors.primary[500];
+      return theme.colors.accent;
     }
     if ($inRange) {
-      return theme.colors.primary[50];
+      return theme.colors.accentSubtle;
     }
 
     return "transparent";
@@ -291,8 +260,8 @@ export const DayCell = styled.button<{
   &:hover:not(:disabled) {
     background-color: ${({ $selected, $rangeStart, $rangeEnd, theme }) =>
       $selected || $rangeStart || $rangeEnd
-        ? theme.colors.primary[700]
-        : theme.colors.neutral[100]};
+        ? theme.colors.accentActive
+        : theme.colors.surfaceSunken};
   }
 
   &:disabled {
@@ -301,18 +270,7 @@ export const DayCell = styled.button<{
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary[500]};
+    outline: 2px solid ${({ theme }) => theme.colors.focusRing};
     outline-offset: 1px;
   }
-
-  ${({ $selected, $rangeStart, $rangeEnd, $today, theme }) =>
-    theme.brutalism &&
-    ($selected || $rangeStart || $rangeEnd || $today) &&
-    css`
-      border: ${theme.brutalism!.borderWidth} solid ${theme.colors.neutral[900]};
-      ${($selected || $rangeStart || $rangeEnd) &&
-      css`
-        box-shadow: 2px 2px 0 ${theme.colors.neutral[900]};
-      `}
-    `}
 `;

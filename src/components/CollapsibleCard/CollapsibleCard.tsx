@@ -10,7 +10,6 @@ import {
   HeaderActions,
   HeaderText,
   Subtitle,
-  SubtitleActionsRow,
   Title,
 } from "./CollapsibleCard.styles";
 import type { CollapsibleCardProps } from "./CollapsibleCard.types";
@@ -24,6 +23,9 @@ export function CollapsibleCard({
   subtitle,
   headerActions,
   accentColor,
+  className,
+  style,
+  ref,
 }: CollapsibleCardProps) {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const contentId = useId();
@@ -41,7 +43,12 @@ export function CollapsibleCard({
   };
 
   return (
-    <CardWrapper $accentColor={accentColor}>
+    <CardWrapper
+      ref={ref}
+      className={className}
+      style={style}
+      $accentColor={accentColor}
+    >
       <CardHeader
         type="button"
         $open={isOpen}
@@ -52,17 +59,14 @@ export function CollapsibleCard({
       >
         <HeaderText>
           <Title>{title}</Title>
-          {(subtitle || headerActions) && (
-            <SubtitleActionsRow>
-              {subtitle && <Subtitle>{subtitle}</Subtitle>}
-              {headerActions && (
-                <HeaderActions onClick={(e) => e.stopPropagation()}>
-                  {headerActions}
-                </HeaderActions>
-              )}
-            </SubtitleActionsRow>
-          )}
+          {subtitle && <Subtitle>{subtitle}</Subtitle>}
         </HeaderText>
+
+        {headerActions && (
+          <HeaderActions onClick={(e) => e.stopPropagation()}>
+            {headerActions}
+          </HeaderActions>
+        )}
 
         <ChevronWrapper
           $open={isOpen}

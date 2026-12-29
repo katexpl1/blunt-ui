@@ -1,23 +1,12 @@
-import styled, { css } from "styled-components";
+import styled from "styled-components";
 
 export const CardWrapper = styled.div<{ $accentColor?: string }>`
-  border-radius: ${({ theme }) => theme.radius.md};
-  background: ${({ theme }) => theme.colors.neutral[0]};
+  border: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme, $accentColor }) => $accentColor ?? theme.colors.border};
+  border-radius: ${({ theme }) => theme.radius.lg};
+  background: ${({ theme }) => theme.colors.surfaceRaised};
+  box-shadow: ${({ theme }) => theme.shadows.sm};
   overflow: hidden;
-
-  ${({ theme, $accentColor }) =>
-    theme.brutalism
-      ? css`
-          border: ${theme.brutalism.borderWidth} solid
-            ${$accentColor ?? theme.colors.neutral[900]};
-          box-shadow: ${theme.brutalism.shadowOffset}
-            ${theme.brutalism.shadowOffset} 0
-            ${$accentColor ?? theme.colors.neutral[900]};
-        `
-      : css`
-          border: 1px solid ${$accentColor ?? theme.colors.neutral[200]};
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-        `}
 `;
 
 export const CardHeader = styled.button<{
@@ -26,22 +15,22 @@ export const CardHeader = styled.button<{
 }>`
   width: 100%;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: ${({ theme }) => theme.spacing[3]};
   padding: ${({ theme }) => theme.spacing[4]};
-  background: ${({ theme }) =>
-    theme.brutalism ? theme.colors.neutral[100] : theme.colors.neutral[0]};
+  background: ${({ theme }) => theme.colors.surfaceRaised};
   border: none;
   cursor: pointer;
   text-align: left;
+  transition: background-color ${({ theme }) => theme.transitions.base};
 
   &:hover {
-    background: ${({ theme }) => theme.colors.neutral[100]};
+    background: ${({ theme }) => theme.colors.surfaceSunken};
   }
 
   &:focus-visible {
     outline: 2px solid
-      ${({ theme, $accentColor }) => $accentColor ?? theme.colors.primary[500]};
+      ${({ theme, $accentColor }) => $accentColor ?? theme.colors.focusRing};
     outline-offset: -2px;
   }
 `;
@@ -55,33 +44,21 @@ export const Title = styled.span`
   display: block;
   font-size: ${({ theme }) => theme.fontSizes.md};
   font-weight: ${({ theme }) => theme.fontWeights.semibold};
-  color: ${({ theme }) => theme.colors.neutral[900]};
+  color: ${({ theme }) => theme.colors.text};
 `;
 
 export const Subtitle = styled.span`
   display: block;
+  margin-top: 2px;
   font-size: ${({ theme }) => theme.fontSizes.sm};
-  color: ${({ theme }) => theme.colors.neutral[500]};
-`;
-
-export const SubtitleActionsRow = styled.div`
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: ${({ theme }) => theme.spacing[1]};
-
-  @media (max-width: 640px) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: ${({ theme }) => theme.spacing[2]};
-  }
+  color: ${({ theme }) => theme.colors.textMuted};
 `;
 
 export const HeaderActions = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing[2]};
+  flex-shrink: 0;
 `;
 
 export const ChevronWrapper = styled.span<{
@@ -92,16 +69,15 @@ export const ChevronWrapper = styled.span<{
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 0.2s ease;
+  transition: transform ${({ theme }) => theme.transitions.base};
   transform: ${({ $open }) => ($open ? "rotate(180deg)" : "rotate(0deg)")};
-  color: ${({ theme, $accentColor }) =>
-    $accentColor ?? theme.colors.neutral[500]};
+  color: ${({ theme, $accentColor }) => $accentColor ?? theme.colors.textMuted};
 `;
 
 export const ContentWrapper = styled.div<{ $open: boolean }>`
   display: grid;
   grid-template-rows: ${({ $open }) => ($open ? "1fr" : "0fr")};
-  transition: grid-template-rows 0.2s ease;
+  transition: grid-template-rows ${({ theme }) => theme.transitions.base};
 `;
 
 export const ContentInner = styled.div`
@@ -110,5 +86,6 @@ export const ContentInner = styled.div`
 
 export const ContentBody = styled.div`
   padding: ${({ theme }) => theme.spacing[4]};
-  border-top: 1px solid ${({ theme }) => theme.colors.neutral[200]};
+  border-top: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.border};
 `;

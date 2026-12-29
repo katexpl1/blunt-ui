@@ -1,123 +1,242 @@
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
+import { DISPLAY_FONT } from "./App.theme";
 
-export const Page = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
+export const Canvas = styled.div`
+  position: relative;
   min-height: 100vh;
-  background: ${({ theme }) => theme.colors.neutral[100]};
-  padding: ${({ theme }) => theme.spacing[6]};
-`;
-
-export const Card = styled.div`
   width: 100%;
-  max-width: 560px;
-  background: ${({ theme }) => theme.colors.neutral[0]};
-  border: ${({ theme }) => theme.brutalism?.borderWidth} solid
-    ${({ theme }) => theme.colors.neutral[900]};
-  box-shadow: ${({ theme }) => theme.spacing[2]}
-    ${({ theme }) => theme.spacing[2]} 0
-    ${({ theme }) => theme.colors.neutral[900]};
+  overflow: hidden;
+  background: ${({ theme }) => theme.colors.surface};
+  color: ${({ theme }) => theme.colors.text};
 `;
 
-export const CardAccent = styled.div`
-  background: ${({ theme }) => theme.colors.primary[500]};
-  border-bottom: ${({ theme }) => theme.brutalism?.borderWidth} solid
-    ${({ theme }) => theme.colors.neutral[900]};
-  padding: ${({ theme }) => `${theme.spacing[3]} ${theme.spacing[8]}`};
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: ${({ theme }) => theme.fontWeights.bold};
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.primary.contrast};
+const drift = keyframes`
+  0%   { transform: translate(0, 0) scale(1) rotate(0deg); }
+  25%  { transform: translate(22%, 14%) scale(1.22) rotate(12deg); }
+  50%  { transform: translate(8%, -24%) scale(0.86) rotate(-14deg); }
+  75%  { transform: translate(-20%, 10%) scale(1.14) rotate(10deg); }
+  100% { transform: translate(0, 0) scale(1) rotate(0deg); }
 `;
 
-export const CardBody = styled.div`
-  padding: ${({ theme }) =>
-    `${theme.spacing[10]} ${theme.spacing[8]} ${theme.spacing[8]}`};
+export const Blob = styled.div<{
+  $top?: string;
+  $left?: string;
+  $right?: string;
+  $bottom?: string;
+  $size: string;
+  $shape: string;
+  $opacity: number;
+  $dur: string;
+}>`
+  position: absolute;
+  top: ${({ $top }) => $top ?? "auto"};
+  left: ${({ $left }) => $left ?? "auto"};
+  right: ${({ $right }) => $right ?? "auto"};
+  bottom: ${({ $bottom }) => $bottom ?? "auto"};
+  width: ${({ $size }) => $size};
+  height: ${({ $size }) => $size};
+  border-radius: ${({ $shape }) => $shape};
+  background: ${({ theme }) => theme.colors.accent};
+  opacity: ${({ $opacity }) => $opacity};
+  filter: blur(8px);
+  pointer-events: none;
+  animation: ${drift} ${({ $dur }) => $dur} ease-in-out infinite;
+  will-change: transform;
+  transition: background 0.4s ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
+export const Shell = styled.div`
+  position: relative;
+  z-index: 1;
+  max-width: 940px;
+  margin: 0 auto;
+  padding: ${({ theme }) => `${theme.spacing[5]} ${theme.spacing[5]}`};
+
+  @media (min-width: 720px) {
+    padding: ${({ theme }) => `${theme.spacing[8]} ${theme.spacing[8]}`};
+  }
+`;
+
+export const Brandmark = styled.span`
+  font-family: ${DISPLAY_FONT};
+  font-size: ${({ theme }) => theme.fontSizes.lg};
+  color: ${({ theme }) => theme.colors.accent};
+`;
+
+export const Panel = styled.section`
+  margin-top: ${({ theme }) => theme.spacing[10]};
+  background: ${({ theme }) => theme.colors.surfaceRaised};
+  border: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.radius.xl};
+  box-shadow: ${({ theme }) => theme.shadows.lg};
+  padding: ${({ theme }) => theme.spacing[8]};
+
+  @media (max-width: 520px) {
+    padding: ${({ theme }) => theme.spacing[5]};
+  }
+`;
+
+export const Group = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.spacing[6]};
-`;
-
-export const Title = styled.h1`
-  margin: 0;
-  font-size: 3.5rem;
-  font-weight: ${({ theme }) => theme.fontWeights.bold};
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: ${({ theme }) => theme.colors.neutral[900]};
-`;
-
-export const Subtitle = styled.p`
-  margin: 0;
-  font-size: ${({ theme }) => theme.fontSizes.md};
-  color: ${({ theme }) => theme.colors.neutral[500]};
-  line-height: 1.5;
-`;
-
-export const BadgeRow = styled.div`
-  display: flex;
-  gap: ${({ theme }) => theme.spacing[2]};
-  flex-wrap: wrap;
-`;
-
-export const Actions = styled.div`
-  display: flex;
   gap: ${({ theme }) => theme.spacing[3]};
-  flex-wrap: wrap;
-`;
 
-export const Credit = styled.p`
-  margin: 0;
-  padding-top: ${({ theme }) => theme.spacing[4]};
-  border-top: ${({ theme }) => theme.brutalism?.borderWidth} solid
-    ${({ theme }) => theme.colors.neutral[200]};
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ theme }) => theme.colors.neutral[400]};
-
-  a {
-    color: inherit;
-    text-decoration: underline;
-    &:hover {
-      color: ${({ theme }) => theme.colors.neutral[900]};
-    }
+  & + & {
+    margin-top: ${({ theme }) => theme.spacing[6]};
+    padding-top: ${({ theme }) => theme.spacing[6]};
+    border-top: ${({ theme }) => theme.borders.thin} solid
+      ${({ theme }) => theme.colors.border};
   }
 `;
 
-export const ColorPickerRow = styled.div`
+export const GroupLabel = styled.span`
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  font-weight: ${({ theme }) => theme.fontWeights.semibold};
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: ${({ theme }) => theme.colors.textSubtle};
+`;
+
+export const Row = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: ${({ theme }) => theme.spacing[3]};
 `;
 
-export const ColorPickerLabel = styled.label`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: ${({ theme }) => theme.fontWeights.bold};
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.neutral[500]};
-  cursor: pointer;
+export const Fields = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: ${({ theme }) => theme.spacing[4]};
+  align-items: end;
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+  }
 `;
 
-export const ColorInput = styled.input`
-  width: ${({ theme }) => theme.spacing[8]};
-  height: ${({ theme }) => theme.spacing[8]};
-  border-radius: ${({ theme }) => theme.radius.md};
-  border: ${({ theme }) => theme.brutalism?.borderWidth} solid
-    ${({ theme }) => theme.colors.neutral[900]};
-  box-shadow: ${({ theme }) => theme.spacing[0.5]}
-    ${({ theme }) => theme.spacing[0.5]} 0
-    ${({ theme }) => theme.colors.neutral[900]};
-  cursor: pointer;
-  padding: 0;
-  background: none;
-  overflow: hidden;
+export const Footer = styled.footer`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: ${({ theme }) => theme.spacing[3]};
+  margin-top: ${({ theme }) => theme.spacing[12]};
+  padding-top: ${({ theme }) => theme.spacing[6]};
+  border-top: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.border};
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  color: ${({ theme }) => theme.colors.textMuted};
+`;
 
-  &::-webkit-color-swatch-wrapper {
-    padding: 0;
+export const FooterLinks = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing[5]};
+`;
+
+const DARK = "#011627";
+
+export const MacWindow = styled.div`
+  border-radius: ${({ theme }) => theme.radius.lg};
+  overflow: hidden;
+  border: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.border};
+  box-shadow: ${({ theme }) => theme.shadows.lg};
+  background: ${DARK};
+`;
+
+export const MacBar = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #0a2540;
+`;
+
+export const MacDot = styled.span<{ $color: string }>`
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: ${({ $color }) => $color};
+`;
+
+export const MacTitle = styled.span`
+  margin-left: 8px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  color: #9fb3c8;
+`;
+
+export const EditorSplit = styled.div`
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  min-height: 320px;
+
+  @media (max-width: 680px) {
+    grid-template-columns: 1fr;
   }
-  &::-webkit-color-swatch {
-    border: none;
+`;
+
+export const CodePane = styled.div`
+  background: ${DARK};
+  padding: ${({ theme }) => theme.spacing[4]};
+  overflow: auto;
+
+  textarea {
+    outline: none !important;
+  }
+`;
+
+export const PreviewPane = styled.div`
+  position: relative;
+  background: ${({ theme }) => theme.colors.surfaceRaised};
+  padding: ${({ theme }) => theme.spacing[6]};
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: ${({ theme }) => theme.spacing[3]};
+  border-left: 1px solid ${DARK};
+
+  @media (max-width: 680px) {
+    border-left: none;
+    border-top: 1px solid ${DARK};
+  }
+`;
+
+export const PreviewTag = styled.span`
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  font-weight: ${({ theme }) => theme.fontWeights.semibold};
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: ${({ theme }) => theme.colors.accent};
+
+  &::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: ${({ theme }) => theme.colors.accent};
+  }
+`;
+
+export const LiveErrorBar = styled.div`
+  & pre {
+    margin: ${({ theme }) => theme.spacing[2]} 0 0;
+    color: ${({ theme }) => theme.colors.danger.solid};
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: ${({ theme }) => theme.fontSizes.xs};
+    white-space: pre-wrap;
   }
 `;

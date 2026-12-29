@@ -78,6 +78,7 @@ function HookDemo() {
       title: "Confirm action",
       message: "Are you sure you want to proceed?",
     });
+
     setResult(ok ? "Confirmed!" : "Cancelled.");
   };
 
@@ -89,6 +90,7 @@ function HookDemo() {
       confirmLabel: "Delete",
       variant: "danger",
     });
+
     setResult(ok ? "Deleted!" : "Cancelled.");
   };
 

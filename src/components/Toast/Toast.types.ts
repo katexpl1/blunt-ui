@@ -1,4 +1,6 @@
-export type ToastVariant = "success" | "error" | "warning" | "info";
+import type { CSSProperties, Ref } from "react";
+
+export type ToastVariant = "neutral" | "success" | "error" | "warning" | "info";
 
 export type ToastPosition =
   | "bottom-right"
@@ -13,6 +15,9 @@ export interface ToastProps {
   variant?: ToastVariant;
   duration?: number;
   position?: ToastPosition;
+  className?: string;
+  style?: CSSProperties;
+  ref?: Ref<HTMLDivElement>;
 }
 
 export interface ToastOptions {
@@ -24,6 +29,10 @@ export interface ToastOptions {
 
 export interface ToastFn {
   (options: ToastOptions): void;
+  neutral: (
+    message: string,
+    options?: Omit<ToastOptions, "message" | "variant">,
+  ) => void;
   success: (
     message: string,
     options?: Omit<ToastOptions, "message" | "variant">,

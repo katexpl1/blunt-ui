@@ -1,4 +1,5 @@
-import { useId } from "react";
+import { useId, useState } from "react";
+import type { ChangeEvent } from "react";
 import {
   Wrapper,
   SwitchLabel,
@@ -14,6 +15,8 @@ export function Switch({
   size = "md",
   disabled,
   checked,
+  defaultChecked,
+  onChange,
   id,
   color,
   borderColor,
@@ -21,6 +24,20 @@ export function Switch({
 }: SwitchProps) {
   const generatedId = useId();
   const switchId = id ?? generatedId;
+
+  const isControlled = checked !== undefined;
+  const [internalChecked, setInternalChecked] = useState(
+    defaultChecked ?? false,
+  );
+  const isOn = isControlled ? checked : internalChecked;
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (!isControlled) {
+      setInternalChecked(event.target.checked);
+    }
+
+    onChange?.(event);
+  };
 
   return (
     <Wrapper>
@@ -30,12 +47,14 @@ export function Switch({
           ref={ref}
           type="checkbox"
           role="switch"
-          checked={checked}
+          checked={isOn}
           disabled={disabled}
+          onChange={handleChange}
           {...props}
         />
         <SwitchTrack
-          $checked={checked}
+          $checked={isOn}
+          $disabled={disabled}
           $size={size}
           $color={color}
           $borderColor={borderColor}

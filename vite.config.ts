@@ -31,6 +31,11 @@ export default defineConfig({
         "styled-components",
       ],
       output: {
+        // Every component relies on styled-components (runtime + React context),
+        // so the whole bundle is a client boundary. This directive lets the
+        // library be imported from React Server Components (Next.js App Router)
+        // without crashing — they render on the client, as intended.
+        banner: '"use client";',
         globals: {
           react: "React",
           "react-dom": "ReactDOM",

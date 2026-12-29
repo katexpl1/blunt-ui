@@ -29,8 +29,8 @@ export const StyledSpinner = styled.span<{
   ${({ $size = "md", $weight = "normal", $color, theme }) => {
     const s = sizeMap[$size];
     const w = weightMap[$weight];
-    const trackColor = theme.colors.neutral[200];
-    const activeColor = $color ?? theme.colors.primary[500];
+    const trackColor = theme.colors.border;
+    const activeColor = $color ?? theme.colors.accent;
 
     return css`
       width: ${s};

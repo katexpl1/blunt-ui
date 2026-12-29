@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { Search } from "lucide-react";
 import { Input } from "../Input";
 import type { InputSize, InputVariant, InputType } from "../Input.types";
 
@@ -53,7 +54,7 @@ export const Error: Story = {
 export const WithIcons: Story = {
   args: {
     label: "Search",
-    leftElement: "🔍",
+    leftElement: <Search size={16} />,
     placeholder: "Search...",
   },
 };

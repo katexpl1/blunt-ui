@@ -6,9 +6,15 @@ export function Spinner({
   weight = "normal",
   color,
   label = "Loading...",
+  className,
+  style,
+  ref,
 }: SpinnerProps) {
   return (
     <StyledSpinner
+      ref={ref}
+      className={className}
+      style={style}
       $size={size}
       $weight={weight}
       $color={color}

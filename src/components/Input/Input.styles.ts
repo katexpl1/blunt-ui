@@ -8,17 +8,10 @@ export const Wrapper = styled.div<{ $fullWidth?: boolean }>`
   width: ${({ $fullWidth }) => ($fullWidth ? "100%" : "auto")};
 `;
 
-export const Label = styled.label`
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) =>
-    theme.brutalism ? theme.fontWeights.bold : theme.fontWeights.medium};
-`;
-
-export const HelperText = styled.span<{ $error?: boolean }>`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ $error, theme }) =>
-    $error ? theme.colors.error[500] : theme.colors.neutral[500]};
-`;
+export {
+  FieldLabel as Label,
+  FieldHelperText as HelperText,
+} from "../shared/field.styles";
 
 export const InputContainer = styled.div<{
   $size?: InputSize;
@@ -27,10 +20,11 @@ export const InputContainer = styled.div<{
 }>`
   display: flex;
   align-items: center;
+  background-color: ${({ theme }) => theme.colors.surface};
   border-radius: ${({ theme }) => theme.radius.md};
   transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+    border-color ${({ theme }) => theme.transitions.fast},
+    box-shadow ${({ theme }) => theme.transitions.fast};
 
   ${({ $size = "md", theme }) => {
     const styles: Record<InputSize, ReturnType<typeof css>> = {
@@ -52,23 +46,12 @@ export const InputContainer = styled.div<{
   }}
 
   ${({ $variant = "default", theme }) => {
-    if (theme.brutalism) {
-      return css`
-        border: ${theme.brutalism.borderWidth} solid
-          ${theme.colors.neutral[900]};
-        background-color: ${theme.colors.neutral[0]};
-        box-shadow: 3px 3px 0 ${theme.colors.neutral[900]};
-      `;
-    }
-
     const styles: Record<InputVariant, ReturnType<typeof css>> = {
       default: css`
-        border: 1px solid ${theme.colors.neutral[400]};
-        background-color: ${theme.colors.neutral[0]};
+        border: ${theme.borders.thin} solid ${theme.colors.border};
       `,
       outlined: css`
-        border: 2px solid ${theme.colors.primary[500]};
-        background-color: ${theme.colors.neutral[0]};
+        border: ${theme.borders.thick} solid ${theme.colors.accent};
       `,
     };
 
@@ -78,15 +61,24 @@ export const InputContainer = styled.div<{
   ${({ $error, theme }) =>
     $error &&
     css`
-      border-color: ${theme.colors.error[500]};
-      ${theme.brutalism &&
-      css`
-        box-shadow: 3px 3px 0 ${theme.colors.error[500]};
-      `}
+      border-color: ${theme.colors.danger.solid};
+    `}
+
+  ${({ $error, theme }) =>
+    !$error &&
+    css`
+      &:hover:not(:focus-within) {
+        border-color: ${theme.colors.borderHover};
+      }
     `}
 
   &:focus-within {
-    box-shadow: ${({ theme }) => theme.shadows.focusRing};
+    border-color: ${({ $error, theme }) =>
+      $error ? theme.colors.danger.solid : theme.colors.accent};
+    box-shadow: ${({ $error, theme }) =>
+      $error
+        ? `0 0 0 3px ${theme.colors.danger.subtle}`
+        : theme.shadows.focusRing};
   }
 `;
 
@@ -96,17 +88,30 @@ export const StyledInput = styled.input`
   outline: none;
   background: transparent;
   font: inherit;
+  color: ${({ theme }) => theme.colors.text};
+
+  &::placeholder {
+    color: ${({ theme }) => theme.colors.textSubtle};
+  }
 
   &:disabled {
     cursor: not-allowed;
-    opacity: 0.6;
+    opacity: 0.5;
   }
 `;
 
-export const Slot = styled.div`
+export const Slot = styled.div<{ $side?: "left" | "right" }>`
   display: inline-flex;
   align-items: center;
-  margin: 0 ${({ theme }) => theme.spacing[1]};
+  color: ${({ theme }) => theme.colors.textMuted};
+  ${({ $side, theme }) =>
+    $side === "right"
+      ? css`
+          margin-left: ${theme.spacing[2]};
+        `
+      : css`
+          margin-right: ${theme.spacing[2]};
+        `}
 `;
 
 export const SlotButton = styled.button`
@@ -118,8 +123,10 @@ export const SlotButton = styled.button`
   border: none;
   cursor: pointer;
   font: inherit;
+  color: ${({ theme }) => theme.colors.textMuted};
+  transition: color ${({ theme }) => theme.transitions.fast};
 
   &:hover {
-    opacity: 0.8;
+    color: ${({ theme }) => theme.colors.text};
   }
 `;

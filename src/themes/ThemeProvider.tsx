@@ -1,5 +1,5 @@
 import { ThemeProvider as StyledThemeProvider } from "styled-components";
-import { neoBrutalTheme as defaultTheme } from "./neo-brutal";
+import { defaultTheme } from "./default";
 import type { Theme } from "./types";
 
 interface ThemeProviderProps {

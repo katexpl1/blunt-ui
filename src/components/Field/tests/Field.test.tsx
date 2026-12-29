@@ -18,7 +18,9 @@ describe("Field", () => {
     render(
       <Field label="Website" value="example.com" href="https://example.com" />,
     );
+
     const link = screen.getByRole("link", { name: "example.com" });
+
     expect(link).toBeInTheDocument();
     expect(link).toHaveAttribute("href", "https://example.com");
   });

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 export type ModalSize = "sm" | "md" | "lg" | "fullscreen";
 
@@ -13,4 +13,6 @@ export interface ModalProps {
   closeOnEscape?: boolean;
   ariaLabelledBy?: string;
   ariaDescribedBy?: string;
+  className?: string;
+  style?: CSSProperties;
 }

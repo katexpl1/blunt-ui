@@ -10,6 +10,8 @@ export const Wrapper = styled.div<{ $fullWidth?: boolean }>`
   min-width: 0;
 `;
 
+export { FieldLabel as Label } from "../shared/field.styles";
+
 /* Renders all option labels as invisible zero-height text so the wrapper
    stays as wide as the widest option regardless of which is selected. */
 export const WidthSetter = styled.div`
@@ -33,15 +35,15 @@ export const Trigger = styled.button<{
   border-radius: ${({ theme }) => theme.radius.md};
   cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
   font: inherit;
-  color: ${({ theme }) => theme.colors.neutral[900]};
+  color: ${({ theme }) => theme.colors.text};
+  background-color: ${({ theme }) => theme.colors.surface};
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing[2]};
   text-align: left;
-  background: none;
   transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+    border-color ${({ theme }) => theme.transitions.fast},
+    box-shadow ${({ theme }) => theme.transitions.fast};
 
   ${({ $size, theme }) => {
     const sizes: Record<SelectSize, ReturnType<typeof css>> = {
@@ -58,47 +60,52 @@ export const Trigger = styled.button<{
         font-size: ${theme.fontSizes.lg};
       `,
     };
+
     return sizes[$size];
   }}
 
   ${({ $variant, theme }) => {
-    if (theme.brutalism) {
-      return css`
-        border: ${theme.brutalism.borderWidth} solid
-          ${theme.colors.neutral[900]};
-        background-color: ${theme.colors.neutral[0]};
-        box-shadow: 3px 3px 0 ${theme.colors.neutral[900]};
-      `;
-    }
-
     const variants: Record<SelectVariant, ReturnType<typeof css>> = {
       default: css`
-        border: 1px solid ${theme.colors.neutral[400]};
-        background-color: ${theme.colors.neutral[0]};
+        border: ${theme.borders.thin} solid ${theme.colors.border};
       `,
       outlined: css`
-        border: 2px solid ${theme.colors.primary[500]};
-        background-color: ${theme.colors.neutral[0]};
+        border: ${theme.borders.thick} solid ${theme.colors.accent};
       `,
     };
+
     return variants[$variant];
   }}
 
   ${({ $error, theme }) =>
     $error &&
     css`
-      border-color: ${theme.colors.error[500]};
+      border-color: ${theme.colors.danger.solid};
     `}
 
   ${({ $disabled }) =>
     $disabled &&
     css`
-      opacity: 0.6;
+      opacity: 0.5;
+    `}
+
+  ${({ $error, $disabled, theme }) =>
+    !$error &&
+    !$disabled &&
+    css`
+      &:hover:not(:focus-visible) {
+        border-color: ${theme.colors.borderHover};
+      }
     `}
 
   &:focus-visible {
     outline: none;
-    box-shadow: ${({ theme }) => theme.shadows.focusRing};
+    border-color: ${({ $error, theme }) =>
+      $error ? theme.colors.danger.solid : theme.colors.accent};
+    box-shadow: ${({ $error, theme }) =>
+      $error
+        ? `0 0 0 3px ${theme.colors.danger.subtle}`
+        : theme.shadows.focusRing};
   }
 `;
 
@@ -108,7 +115,7 @@ export const TriggerText = styled.span<{ $placeholder?: boolean }>`
   white-space: nowrap;
   text-overflow: ellipsis;
   color: ${({ $placeholder, theme }) =>
-    $placeholder ? theme.colors.neutral[400] : theme.colors.neutral[900]};
+    $placeholder ? theme.colors.textSubtle : theme.colors.text};
 `;
 
 export const TriggerIcons = styled.span`
@@ -116,77 +123,61 @@ export const TriggerIcons = styled.span`
   align-items: center;
   gap: ${({ theme }) => theme.spacing[1]};
   flex-shrink: 0;
-  color: ${({ theme }) => theme.colors.neutral[500]};
+  color: ${({ theme }) => theme.colors.textMuted};
 `;
 
 export const ChevronIcon = styled.span<{ $open: boolean }>`
   display: inline-flex;
   align-items: center;
-  transition: transform 0.15s;
+  transition: transform ${({ theme }) => theme.transitions.fast};
   transform: ${({ $open }) => ($open ? "rotate(180deg)" : "rotate(0deg)")};
 `;
 
 /* Position is set via inline style from portal (position: fixed + coords).
    This component only handles visual appearance. */
 export const DropdownPanel = styled.ul`
-  z-index: ${({ theme }) => theme.zIndex.modal};
+  z-index: ${({ theme }) => theme.zIndex.dropdown};
   margin: 0;
   padding: ${({ theme }) => theme.spacing[1]} 0;
   list-style: none;
-  background-color: ${({ theme }) => theme.colors.neutral[0]};
+  background-color: ${({ theme }) => theme.colors.surfaceRaised};
+  border: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.radius.md};
+  box-shadow: ${({ theme }) => theme.shadows.md};
   max-height: 240px;
   overflow-y: auto;
-
-  ${({ theme }) =>
-    theme.brutalism
-      ? css`
-          border: ${theme.brutalism.borderWidth} solid
-            ${theme.colors.neutral[900]};
-          box-shadow: ${theme.brutalism.shadowOffset}
-            ${theme.brutalism.shadowOffset} 0 ${theme.colors.neutral[900]};
-        `
-      : css`
-          border: 1px solid ${theme.colors.neutral[300]};
-          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-        `}
 `;
 
 export const SearchWrapper = styled.div`
   padding: ${({ theme }) => theme.spacing[2]};
-  border-bottom: 1px solid ${({ theme }) => theme.colors.neutral[200]};
+  border-bottom: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.border};
 `;
 
 export const SearchInput = styled.input`
   width: 100%;
-  border: 1px solid ${({ theme }) => theme.colors.neutral[300]};
+  border: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.border};
   border-radius: ${({ theme }) => theme.radius.md};
   padding: ${({ theme }) => `${theme.spacing[1]} ${theme.spacing[2]}`};
   font: inherit;
   font-size: ${({ theme }) => theme.fontSizes.sm};
-  color: ${({ theme }) => theme.colors.neutral[900]};
-  background: ${({ theme }) => theme.colors.neutral[0]};
+  color: ${({ theme }) => theme.colors.text};
+  background: ${({ theme }) => theme.colors.surfaceSunken};
   outline: none;
 
   &:focus {
-    border-color: ${({ theme }) => theme.colors.primary[500]};
+    background: ${({ theme }) => theme.colors.surface};
+    border-color: ${({ theme }) => theme.colors.accent};
     box-shadow: ${({ theme }) => theme.shadows.focusRing};
   }
-
-  ${({ theme }) =>
-    theme.brutalism &&
-    css`
-      border: ${theme.brutalism.borderWidth} solid ${theme.colors.neutral[900]};
-      &:focus {
-        box-shadow: ${theme.shadows.focusRing};
-      }
-    `}
 `;
 
 export const NoOptions = styled.li`
   padding: ${({ theme }) => `${theme.spacing[2]} ${theme.spacing[3]}`};
   font-size: ${({ theme }) => theme.fontSizes.sm};
-  color: ${({ theme }) => theme.colors.neutral[400]};
+  color: ${({ theme }) => theme.colors.textSubtle};
   list-style: none;
 `;
 
@@ -201,15 +192,16 @@ export const OptionItem = styled.li<{
   font-size: ${({ theme }) => theme.fontSizes.md};
   cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
   color: ${({ $disabled, theme }) =>
-    $disabled ? theme.colors.neutral[400] : theme.colors.neutral[900]};
+    $disabled ? theme.colors.textSubtle : theme.colors.text};
 
   background-color: ${({ $selected, $focused, theme }) => {
     if ($selected) {
-      return theme.colors.primary[50];
+      return theme.colors.accentSubtle;
     }
     if ($focused) {
-      return theme.colors.neutral[100];
+      return theme.colors.surfaceSunken;
     }
+
     return "transparent";
   }};
 
@@ -219,7 +211,7 @@ export const OptionItem = styled.li<{
   ${({ $selected, theme }) =>
     $selected &&
     css`
-      border-left: ${theme.spacing[1]} solid ${theme.colors.primary[500]};
+      border-left: ${theme.spacing[1]} solid ${theme.colors.accent};
       padding-left: ${theme.spacing[2]};
     `}
 
@@ -229,18 +221,15 @@ export const OptionItem = styled.li<{
         return "transparent";
       }
       if ($selected) {
-        return theme.colors.primary[50];
+        return theme.colors.accentSubtle;
       }
-      return theme.colors.neutral[100];
+
+      return theme.colors.surfaceSunken;
     }};
   }
 `;
 
-export const HelperText = styled.span<{ $error?: boolean }>`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ $error, theme }) =>
-    $error ? theme.colors.error[500] : theme.colors.neutral[500]};
-`;
+export { FieldHelperText as HelperText } from "../shared/field.styles";
 
 export const ClearButton = styled.button`
   display: inline-flex;
@@ -249,14 +238,15 @@ export const ClearButton = styled.button`
   background: none;
   border: none;
   cursor: pointer;
-  color: ${({ theme }) => theme.colors.neutral[500]};
+  color: ${({ theme }) => theme.colors.textMuted};
+  transition: color ${({ theme }) => theme.transitions.fast};
 
   &:hover {
-    color: ${({ theme }) => theme.colors.neutral[900]};
+    color: ${({ theme }) => theme.colors.text};
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary[500]};
+    outline: 2px solid ${({ theme }) => theme.colors.focusRing};
     outline-offset: 2px;
     border-radius: 2px;
   }

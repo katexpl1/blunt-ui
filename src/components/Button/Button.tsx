@@ -1,6 +1,6 @@
 import type { ElementType } from "react";
 import type { ButtonProps } from "./Button.types";
-import { StyledButton } from "./Button.styles";
+import { StyledButton, ButtonSpinner } from "./Button.styles";
 
 export function Button<T extends ElementType = "button">({
   ref,
@@ -23,9 +23,11 @@ export function Button<T extends ElementType = "button">({
       $variant={variant}
       $size={size}
       disabled={isLoading || disabled}
+      aria-busy={isLoading || undefined}
       {...props}
     >
-      {isLoading ? "Loading..." : children}
+      {isLoading && <ButtonSpinner aria-hidden="true" />}
+      {children}
     </StyledButton>
   );
 }

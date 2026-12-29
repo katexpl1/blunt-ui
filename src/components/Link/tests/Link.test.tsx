@@ -22,14 +22,18 @@ describe("Link", () => {
         link
       </Link>,
     );
+
     const link = screen.getByRole("link");
+
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noreferrer");
   });
 
   it("does not add target or rel by default", () => {
     render(<Link href="/internal">link</Link>);
+
     const link = screen.getByRole("link");
+
     expect(link).not.toHaveAttribute("target");
     expect(link).not.toHaveAttribute("rel");
   });
@@ -40,6 +44,7 @@ describe("Link", () => {
         link
       </Link>,
     );
+
     rerender(
       <Link href="#" variant="subtle">
         link

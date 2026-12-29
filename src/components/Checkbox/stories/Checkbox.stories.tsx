@@ -14,6 +14,7 @@ const meta: Meta<typeof Checkbox> = {
     color: { control: "color", description: "Checked fill color" },
     borderColor: { control: "color", description: "Border color" },
     checkColor: { control: "color", description: "Tick color" },
+    indeterminate: { control: "boolean" },
     checked: { table: { disable: true } },
     onChange: { table: { disable: true } },
   },
@@ -25,6 +26,7 @@ type Story = StoryObj<typeof Checkbox>;
 export const Default: Story = {
   render: (args) => {
     const [checked, setChecked] = useState(false);
+
     return (
       <Checkbox
         {...args}
@@ -39,6 +41,7 @@ export const Default: Story = {
 export const Checked: Story = {
   render: (args) => {
     const [checked, setChecked] = useState(true);
+
     return (
       <Checkbox
         {...args}
@@ -50,9 +53,14 @@ export const Checked: Story = {
   args: { label: "I agree" },
 };
 
+export const Indeterminate: Story = {
+  args: { label: "Select all", indeterminate: true },
+};
+
 export const WithError: Story = {
   render: (args) => {
     const [checked, setChecked] = useState(false);
+
     return (
       <Checkbox
         {...args}
@@ -70,6 +78,7 @@ export const WithError: Story = {
 export const WithHelperText: Story = {
   render: (args) => {
     const [checked, setChecked] = useState(false);
+
     return (
       <Checkbox
         {...args}
@@ -91,6 +100,7 @@ export const Disabled: Story = {
 export const Small: Story = {
   render: (args) => {
     const [checked, setChecked] = useState(false);
+
     return (
       <Checkbox
         {...args}

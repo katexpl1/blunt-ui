@@ -9,8 +9,6 @@
   "include": [
     "src/index.ts",
     "src/components",
-    "src/consts.ts",
-    "src/styles",
     "src/themes",
     "src/styled.d.ts"
   ],

@@ -8,18 +8,10 @@ export const Preview = styled.span<{ $disabled?: boolean; $empty?: boolean }>`
   display: inline-block;
   min-width: 60px;
   padding: ${({ theme }) => `${theme.spacing[1]} ${theme.spacing[2]}`};
+  border: ${({ theme }) => theme.borders.thin} solid transparent;
   border-radius: ${({ theme }) => theme.radius.md};
   color: ${({ $empty, theme }) =>
-    $empty ? theme.colors.neutral[400] : "inherit"};
-
-  ${({ theme }) =>
-    theme.brutalism
-      ? css`
-          border: ${theme.brutalism.borderWidth} solid transparent;
-        `
-      : css`
-          border: 1px solid transparent;
-        `}
+    $empty ? theme.colors.textSubtle : "inherit"};
 
   ${({ $disabled, theme }) =>
     $disabled
@@ -33,21 +25,13 @@ export const Preview = styled.span<{ $disabled?: boolean; $empty?: boolean }>`
             box-shadow 0.15s ease;
 
           &:hover {
-            ${theme.brutalism
-              ? css`
-                  border-color: ${theme.colors.neutral[900]};
-                  box-shadow: ${theme.brutalism.shadowOffset}
-                    ${theme.brutalism.shadowOffset} 0
-                    ${theme.colors.neutral[900]};
-                `
-              : css`
-                  border-color: ${theme.colors.primary[500]};
-                  box-shadow: ${theme.shadows.focusRing};
-                `}
+            border-color: ${theme.colors.accent};
+            box-shadow: ${theme.shadows.focusRing};
           }
 
           &:focus {
             outline: none;
+            border-color: ${theme.colors.accent};
             box-shadow: ${theme.shadows.focusRing};
           }
         `}
@@ -57,22 +41,12 @@ export const EditInput = styled.input`
   display: inline-block;
   min-width: 60px;
   padding: ${({ theme }) => `${theme.spacing[1]} ${theme.spacing[2]}`};
+  border: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.accent};
   border-radius: ${({ theme }) => theme.radius.md};
   font: inherit;
-  color: inherit;
-  background: ${({ theme }) => theme.colors.neutral[0]};
+  color: ${({ theme }) => theme.colors.text};
+  background: ${({ theme }) => theme.colors.surface};
   outline: none;
-
-  ${({ theme }) =>
-    theme.brutalism
-      ? css`
-          border: ${theme.brutalism.borderWidth} solid
-            ${theme.colors.neutral[900]};
-          box-shadow: ${theme.brutalism.shadowOffset}
-            ${theme.brutalism.shadowOffset} 0 ${theme.colors.neutral[900]};
-        `
-      : css`
-          border: 1px solid ${theme.colors.primary[500]};
-          box-shadow: ${theme.shadows.focusRing};
-        `}
+  box-shadow: ${({ theme }) => theme.shadows.focusRing};
 `;

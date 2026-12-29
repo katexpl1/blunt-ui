@@ -15,27 +15,16 @@ const cellPadding = ($size: TableSize, theme: DefaultTheme) => {
 
 export const TableWrapper = styled.div<{
   $borderColor?: string;
-  $stickyPagination?: boolean;
+  $scrollable?: boolean;
 }>`
   width: 100%;
+  border: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme, $borderColor }) => $borderColor ?? theme.colors.border};
+  border-radius: ${({ theme }) => theme.radius.md};
+  overflow: hidden;
 
-  ${({ theme, $borderColor }) =>
-    theme.brutalism
-      ? css`
-          border: ${theme.brutalism.borderWidth} solid
-            ${$borderColor ?? theme.colors.neutral[900]};
-          box-shadow: ${theme.brutalism.shadowOffset}
-            ${theme.brutalism.shadowOffset} 0
-            ${$borderColor ?? theme.colors.neutral[900]};
-        `
-      : css`
-          border: 1px solid ${$borderColor ?? theme.colors.neutral[300]};
-          border-radius: ${theme.radius.md};
-          overflow: hidden;
-        `}
-
-  ${({ $stickyPagination }) =>
-    $stickyPagination
+  ${({ $scrollable }) =>
+    $scrollable
       ? css`
           display: flex;
           flex-direction: column;
@@ -45,9 +34,17 @@ export const TableWrapper = styled.div<{
         `}
 `;
 
-export const TableScrollArea = styled.div`
+export const TableScrollArea = styled.div<{ $maxHeight?: number | string }>`
   overflow: auto;
   min-height: 0;
+
+  ${({ $maxHeight }) =>
+    $maxHeight !== undefined &&
+    css`
+      max-height: ${typeof $maxHeight === "number"
+        ? `${$maxHeight}px`
+        : $maxHeight};
+    `}
 `;
 
 export const StyledTable = styled.table<{ $size: TableSize }>`
@@ -86,20 +83,14 @@ export const Thead = styled.thead<{
     $headerColor
       ? css`
           --th-bg: ${$headerColor};
-          --th-text: ${theme.colors.neutral[0]};
+          --th-text: ${theme.colors.surface};
           --th-sep: rgba(255, 255, 255, 0.25);
         `
-      : theme.brutalism
-        ? css`
-            --th-bg: ${theme.colors.neutral[900]};
-            --th-text: ${theme.colors.neutral[0]};
-            --th-sep: ${$borderColor ?? theme.colors.neutral[600]};
-          `
-        : css`
-            --th-bg: ${theme.colors.neutral[100]};
-            --th-text: ${theme.colors.neutral[600]};
-            --th-sep: ${$borderColor ?? theme.colors.neutral[300]};
-          `}
+      : css`
+          --th-bg: ${theme.colors.surfaceSunken};
+          --th-text: ${theme.colors.textMuted};
+          --th-sep: ${$borderColor ?? theme.colors.border};
+        `}
 `;
 
 export const Tbody = styled.tbody<{
@@ -119,16 +110,20 @@ export const Tbody = styled.tbody<{
     $striped &&
     css`
       tr:nth-child(even) {
-        background-color: ${$stripeColor ?? theme.colors.neutral[100]};
+        background-color: ${$stripeColor ?? theme.colors.surfaceSunken};
       }
     `}
+
+  td {
+    transition: background-color ${({ theme }) => theme.transitions.base};
+  }
 
   tr:last-child td {
     border-bottom: none;
   }
 
   tr:hover td {
-    background-color: rgba(0, 0, 0, 0.04);
+    background-color: ${({ theme }) => theme.colors.surfaceSunken};
   }
 `;
 
@@ -139,17 +134,17 @@ export const ClickableTr = styled(Tr)<{ $accentColor?: string }>`
 
   td {
     transition:
-      background-color 0.1s,
-      box-shadow 0.1s;
+      background-color ${({ theme }) => theme.transitions.fast},
+      box-shadow ${({ theme }) => theme.transitions.fast};
   }
 
   &:hover td {
-    background-color: rgba(0, 0, 0, 0.04);
+    background-color: ${({ theme }) => theme.colors.surfaceSunken};
   }
 
   &:hover td:first-child {
     box-shadow: inset 4px 0 0
-      ${({ $accentColor, theme }) => $accentColor ?? theme.colors.neutral[900]};
+      ${({ $accentColor, theme }) => $accentColor ?? theme.colors.accent};
   }
 `;
 
@@ -157,24 +152,20 @@ export const Th = styled.th<{ $size: TableSize; $bordered?: boolean }>`
   background-color: var(--th-bg);
   color: var(--th-text);
   text-align: left;
-  font-weight: ${({ theme }) => theme.fontWeights.bold};
+  font-weight: ${({ theme }) => theme.fontWeights.semibold};
   white-space: nowrap;
 
   padding: ${({ $size, theme }) => cellPadding($size, theme)};
 
-  ${({ theme, $bordered }) =>
-    theme.brutalism
-      ? css``
-      : css`
-          border-bottom: 2px solid var(--th-sep);
-          ${$bordered &&
-          css`
-            border-right: 1px solid var(--th-sep);
-            &:last-child {
-              border-right: none;
-            }
-          `}
-        `}
+  border-bottom: ${({ theme }) => theme.borders.thin} solid var(--th-sep);
+  ${({ $bordered }) =>
+    $bordered &&
+    css`
+      border-right: 1px solid var(--th-sep);
+      &:last-child {
+        border-right: none;
+      }
+    `}
 `;
 
 export const SortButton = styled.button`
@@ -186,7 +177,7 @@ export const SortButton = styled.button`
   cursor: pointer;
   font: inherit;
   color: inherit;
-  font-weight: ${({ theme }) => theme.fontWeights.bold};
+  font-weight: ${({ theme }) => theme.fontWeights.semibold};
   padding: 0;
   width: 100%;
   text-align: left;
@@ -212,32 +203,20 @@ export const Td = styled.td<{
   padding: ${({ $size, theme }) => cellPadding($size, theme)};
 
   ${({ $bordered, $borderColor, theme }) =>
-    theme.brutalism
+    $bordered
       ? css`
-          border-bottom: ${theme.brutalism.borderWidth} solid
-            ${$borderColor ?? theme.colors.neutral[900]};
-          ${$bordered &&
-          css`
-            border-right: ${theme.brutalism.borderWidth} solid
-              ${$borderColor ?? theme.colors.neutral[900]};
-            &:last-child {
-              border-right: none;
-            }
-          `}
+          border: ${theme.borders.thin} solid
+            ${$borderColor ?? theme.colors.border};
         `
-      : $bordered
-        ? css`
-            border: 1px solid ${$borderColor ?? theme.colors.neutral[300]};
-          `
-        : css`
-            border-bottom: 1px solid
-              ${$borderColor ?? theme.colors.neutral[200]};
-          `}
+      : css`
+          border-bottom: ${theme.borders.thin} solid
+            ${$borderColor ?? theme.colors.border};
+        `}
 `;
 
 export const EmptyCell = styled.td`
   text-align: center;
-  color: ${({ theme }) => theme.colors.neutral[400]};
+  color: ${({ theme }) => theme.colors.textSubtle};
   padding: ${({ theme }) => `${theme.spacing[4]} ${theme.spacing[3]}`};
   font-size: ${({ theme }) => theme.fontSizes.sm};
   border-bottom: none;
@@ -252,12 +231,12 @@ export const SkeletonCell = styled(Td)``;
 
 export const SkeletonLine = styled.div`
   height: 14px;
-  border-radius: 4px;
+  border-radius: ${({ theme }) => theme.radius.sm};
   background: linear-gradient(
     90deg,
-    ${({ theme }) => theme.colors.neutral[200]} 25%,
-    ${({ theme }) => theme.colors.neutral[100]} 50%,
-    ${({ theme }) => theme.colors.neutral[200]} 75%
+    ${({ theme }) => theme.colors.surfaceHover} 25%,
+    ${({ theme }) => theme.colors.surfaceSunken} 50%,
+    ${({ theme }) => theme.colors.surfaceHover} 75%
   );
   background-size: 800px 100%;
   animation: ${shimmer} 1.6s ease-in-out infinite;
@@ -272,16 +251,8 @@ export const PaginationBar = styled.div<{ $hasPageSizeOptions?: boolean }>`
   padding: ${({ theme }) => `${theme.spacing[2]} ${theme.spacing[3]}`};
   flex-shrink: 0;
   flex-wrap: wrap;
-
-  ${({ theme }) =>
-    theme.brutalism
-      ? css`
-          border-top: ${theme.brutalism.borderWidth} solid
-            ${theme.colors.neutral[900]};
-        `
-      : css`
-          border-top: 1px solid ${theme.colors.neutral[200]};
-        `}
+  border-top: ${({ theme }) => theme.borders.thin} solid
+    ${({ theme }) => theme.colors.border};
 `;
 
 export const PageSizeControl = styled.label`
@@ -289,36 +260,29 @@ export const PageSizeControl = styled.label`
   align-items: center;
   gap: ${({ theme }) => theme.spacing[2]};
   font-size: ${({ theme }) => theme.fontSizes.sm};
-  color: ${({ theme }) => theme.colors.neutral[500]};
+  color: ${({ theme }) => theme.colors.textMuted};
   white-space: nowrap;
 
   select {
     padding: ${({ theme }) => `${theme.spacing[1]} ${theme.spacing[2]}`};
     font-size: ${({ theme }) => theme.fontSizes.sm};
     font-family: inherit;
-    color: ${({ theme }) => theme.colors.neutral[900]};
-    background-color: ${({ theme }) => theme.colors.neutral[0]};
+    color: ${({ theme }) => theme.colors.text};
+    background-color: ${({ theme }) => theme.colors.surface};
     cursor: pointer;
+    border: ${({ theme }) => theme.borders.thin} solid
+      ${({ theme }) => theme.colors.borderStrong};
+    border-radius: ${({ theme }) => theme.radius.md};
+    transition: border-color ${({ theme }) => theme.transitions.fast};
 
-    ${({ theme }) =>
-      theme.brutalism
-        ? css`
-            border: ${theme.brutalism.borderWidth} solid
-              ${theme.colors.neutral[900]};
-          `
-        : css`
-            border: 1px solid ${theme.colors.neutral[300]};
-            border-radius: ${theme.radius.md};
+    &:hover {
+      border-color: ${({ theme }) => theme.colors.accent};
+    }
 
-            &:hover {
-              border-color: ${theme.colors.neutral[400]};
-            }
-
-            &:focus {
-              outline: 2px solid ${theme.colors.primary[500]};
-              outline-offset: 1px;
-            }
-          `}
+    &:focus {
+      outline: 2px solid ${({ theme }) => theme.colors.focusRing};
+      outline-offset: 1px;
+    }
   }
 `;
 
@@ -340,52 +304,31 @@ export const PageButton = styled.button<{ $active?: boolean }>`
   font: inherit;
   font-size: ${({ theme }) => theme.fontSizes.sm};
   cursor: pointer;
+  border: ${({ theme }) => theme.borders.thin} solid
+    ${({ $active, theme }) => ($active ? theme.colors.accent : "transparent")};
+  border-radius: ${({ theme }) => theme.radius.md};
+  background: ${({ $active, theme }) =>
+    $active ? theme.colors.accent : "transparent"};
+  color: ${({ $active, theme }) =>
+    $active ? theme.colors.textOnAccent : theme.colors.textMuted};
+  transition:
+    background-color ${({ theme }) => theme.transitions.fast},
+    border-color ${({ theme }) => theme.transitions.fast};
 
-  ${({ $active, theme }) =>
-    theme.brutalism
-      ? css`
-          border: ${theme.brutalism.borderWidth} solid
-            ${theme.colors.neutral[900]};
-          background: ${$active ? theme.colors.neutral[900] : "transparent"};
-          color: ${$active
-            ? theme.colors.neutral[0]
-            : theme.colors.neutral[900]};
-          box-shadow: ${$active
-            ? "none"
-            : `2px 2px 0 ${theme.colors.neutral[900]}`};
-
-          &:hover:not(:disabled) {
-            background: ${$active
-              ? theme.colors.neutral[600]
-              : theme.colors.neutral[100]};
-          }
-        `
-      : css`
-          border: 1px solid
-            ${$active ? theme.colors.primary[500] : "transparent"};
-          border-radius: ${theme.radius.md};
-          background: ${$active ? theme.colors.primary[500] : "transparent"};
-          color: ${$active
-            ? theme.colors.neutral[0]
-            : theme.colors.neutral[600]};
-
-          &:hover:not(:disabled) {
-            background: ${$active
-              ? theme.colors.primary[700]
-              : theme.colors.neutral[100]};
-            border-color: ${$active
-              ? theme.colors.primary[700]
-              : theme.colors.neutral[200]};
-          }
-        `}
+  &:hover:not(:disabled) {
+    background: ${({ $active, theme }) =>
+      $active ? theme.colors.accentActive : theme.colors.surfaceSunken};
+    border-color: ${({ $active, theme }) =>
+      $active ? theme.colors.accentActive : "transparent"};
+  }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary[500]};
+    outline: 2px solid ${({ theme }) => theme.colors.focusRing};
     outline-offset: 2px;
   }
 `;

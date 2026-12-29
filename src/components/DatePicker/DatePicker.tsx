@@ -99,16 +99,21 @@ function parseDateString(str: string): Date | null {
   if (!str) {
     return null;
   }
+
   const parts = str.split("-");
+
   if (parts.length !== 3) {
     return null;
   }
+
   const year = parseInt(parts[0], 10);
   const month = parseInt(parts[1], 10);
   const day = parseInt(parts[2], 10);
+
   if (isNaN(year) || isNaN(month) || isNaN(day)) {
     return null;
   }
+
   return new Date(year, month - 1, day);
 }
 
@@ -116,7 +121,24 @@ function formatDateToString(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
+
   return `${year}-${month}-${day}`;
+}
+
+function addDays(date: Date, amount: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + amount);
+}
+
+function addMonths(date: Date, amount: number): Date {
+  return new Date(date.getFullYear(), date.getMonth() + amount, date.getDate());
+}
+
+function startOfWeek(date: Date): Date {
+  return addDays(date, -date.getDay());
+}
+
+function endOfWeek(date: Date): Date {
+  return addDays(date, 6 - date.getDay());
 }
 
 type RangePhase = "from" | "to";
@@ -141,6 +163,9 @@ export function DatePicker({
   nameTo,
   valueFrom,
   valueTo,
+  className,
+  style,
+  ref,
 }: DatePickerProps) {
   const isRange = mode === "range";
 
@@ -154,6 +179,7 @@ export function DatePicker({
     if (isRange) {
       return parsedFrom ?? parsedTo ?? today;
     }
+
     return parsedValue ?? today;
   };
 
@@ -166,7 +192,9 @@ export function DatePicker({
   );
   const [rangePhase, setRangePhase] = useState<RangePhase>("from");
 
+  const [focusedDate, setFocusedDate] = useState<Date | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) {
@@ -190,25 +218,41 @@ export function DatePicker({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [open, isRange]);
 
-  useEffect(() => {
-    if (!isRange && parsedValue) {
-      setViewYear(parsedValue.getFullYear());
-      setViewMonth(parsedValue.getMonth());
-    }
-  }, [value, isRange]);
+  // Keep the visible month in sync when the selected value changes from the
+  // outside. Done during render (not in an effect) to avoid cascading renders.
+  const syncKey = isRange ? (valueFrom ?? "") : (value ?? "");
+  const [lastSyncKey, setLastSyncKey] = useState(syncKey);
 
-  useEffect(() => {
-    if (isRange && parsedFrom) {
-      setViewYear(parsedFrom.getFullYear());
-      setViewMonth(parsedFrom.getMonth());
+  if (syncKey !== lastSyncKey) {
+    setLastSyncKey(syncKey);
+
+    const synced = isRange ? parsedFrom : parsedValue;
+
+    if (synced) {
+      setViewYear(synced.getFullYear());
+      setViewMonth(synced.getMonth());
     }
-  }, [valueFrom, isRange]);
+  }
+
+  // Move DOM focus to the keyboard-focused day while the calendar is open.
+  useEffect(() => {
+    if (!open || !focusedDate || !gridRef.current) {
+      return;
+    }
+
+    const cell = gridRef.current.querySelector<HTMLButtonElement>(
+      `[data-date="${formatDateToString(focusedDate)}"]`,
+    );
+
+    cell?.focus();
+  }, [open, focusedDate, viewMonth, viewYear]);
 
   const getDisplayValue = (): string => {
     if (!isRange) {
       if (!parsedValue) {
         return "";
       }
+
       return formatDate
         ? formatDate(parsedValue)
         : defaultFormatDate(parsedValue);
@@ -235,48 +279,51 @@ export function DatePicker({
 
   const hasRangeValue = isRange ? !!(parsedFrom || parsedTo) : !!parsedValue;
 
-  const handleDayClick = (day: number) => {
-    const clickedDate = new Date(viewYear, viewMonth, day);
-
+  const handleSelect = (clickedDate: Date) => {
     if (!isRange) {
-      onChange(name ?? "", formatDateToString(clickedDate));
+      onChange?.(name ?? "", formatDateToString(clickedDate));
       setOpen(false);
+
       return;
     }
 
     if (rangePhase === "from") {
-      onChange(nameFrom ?? "", formatDateToString(clickedDate));
+      onChange?.(nameFrom ?? "", formatDateToString(clickedDate));
       setRangePhase("to");
+
       return;
     }
 
     // rangePhase === "to"
     if (!parsedFrom) {
       // No from date yet — treat as new from
-      onChange(nameFrom ?? "", formatDateToString(clickedDate));
+      onChange?.(nameFrom ?? "", formatDateToString(clickedDate));
       setRangePhase("to");
+
       return;
     }
 
     if (isSameDay(clickedDate, parsedFrom)) {
       // Same date clicked twice — clear both and reset
-      onChange(nameFrom ?? "", "");
-      onChange(nameTo ?? "", "");
+      onChange?.(nameFrom ?? "", "");
+      onChange?.(nameTo ?? "", "");
       setRangePhase("from");
+
       return;
     }
 
     if (clickedDate >= parsedFrom) {
       // Clicked date is after or equal to from — set as to
-      onChange(nameTo ?? "", formatDateToString(clickedDate));
+      onChange?.(nameTo ?? "", formatDateToString(clickedDate));
       setRangePhase("from");
       setOpen(false);
+
       return;
     }
 
     // Clicked date is before from — swap: clicked becomes from, old from becomes to
-    onChange(nameTo ?? "", formatDateToString(parsedFrom));
-    onChange(nameFrom ?? "", formatDateToString(clickedDate));
+    onChange?.(nameTo ?? "", formatDateToString(parsedFrom));
+    onChange?.(nameFrom ?? "", formatDateToString(clickedDate));
     setRangePhase("from");
     setOpen(false);
   };
@@ -284,11 +331,27 @@ export function DatePicker({
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isRange) {
-      onChange(nameFrom ?? "", "");
-      onChange(nameTo ?? "", "");
+      onChange?.(nameFrom ?? "", "");
+      onChange?.(nameTo ?? "", "");
       setRangePhase("from");
     } else {
-      onChange(name ?? "", "");
+      onChange?.(name ?? "", "");
+    }
+  };
+
+  const openCalendar = () => {
+    const base = (isRange ? (parsedFrom ?? parsedTo) : parsedValue) ?? today;
+
+    setViewYear(base.getFullYear());
+    setViewMonth(base.getMonth());
+    setFocusedDate(base);
+    setOpen(true);
+  };
+
+  const closeCalendar = () => {
+    setOpen(false);
+    if (isRange) {
+      setRangePhase("from");
     }
   };
 
@@ -296,28 +359,85 @@ export function DatePicker({
     if (disabled) {
       return;
     }
-    const willOpen = !open;
-    setOpen(willOpen);
-    if (!willOpen && isRange) {
-      setRangePhase("from");
+
+    if (open) {
+      closeCalendar();
+    } else {
+      openCalendar();
     }
   };
 
   const handleTriggerKeyDown = (e: React.KeyboardEvent) => {
     if ((e.key === "Enter" || e.key === " ") && !disabled) {
       e.preventDefault();
-      const willOpen = !open;
-      setOpen(willOpen);
-      if (!willOpen && isRange) {
-        setRangePhase("from");
+      if (open) {
+        closeCalendar();
+      } else {
+        openCalendar();
       }
     }
 
     if (e.key === "Escape") {
-      setOpen(false);
-      if (isRange) {
-        setRangePhase("from");
+      closeCalendar();
+    }
+  };
+
+  const handleGridKeyDown = (e: React.KeyboardEvent) => {
+    if (!focusedDate) {
+      return;
+    }
+
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (!isDateDisabled(focusedDate, minDate, maxDate)) {
+        handleSelect(focusedDate);
       }
+
+      return;
+    }
+
+    if (e.key === "Escape") {
+      closeCalendar();
+
+      return;
+    }
+
+    let next: Date | null = null;
+
+    switch (e.key) {
+      case "ArrowLeft":
+        next = addDays(focusedDate, -1);
+        break;
+      case "ArrowRight":
+        next = addDays(focusedDate, 1);
+        break;
+      case "ArrowUp":
+        next = addDays(focusedDate, -7);
+        break;
+      case "ArrowDown":
+        next = addDays(focusedDate, 7);
+        break;
+      case "Home":
+        next = startOfWeek(focusedDate);
+        break;
+      case "End":
+        next = endOfWeek(focusedDate);
+        break;
+      case "PageUp":
+        next = addMonths(focusedDate, -1);
+        break;
+      case "PageDown":
+        next = addMonths(focusedDate, 1);
+        break;
+      default:
+        return;
+    }
+
+    e.preventDefault();
+    setFocusedDate(next);
+    if (next.getMonth() !== viewMonth || next.getFullYear() !== viewYear) {
+      setViewYear(next.getFullYear());
+      setViewMonth(next.getMonth());
     }
   };
 
@@ -369,15 +489,19 @@ export function DatePicker({
       error={error}
       helperText={helperText}
       required={required}
+      className={className}
+      style={style}
     >
       <DatePickerWrapper ref={wrapperRef}>
         <TriggerContainer
+          ref={ref}
           $size={size}
           $error={!!error}
           $disabled={disabled}
           role="combobox"
           aria-haspopup="true"
           aria-expanded={open}
+          aria-label={label ?? placeholder}
           tabIndex={disabled ? -1 : 0}
           onClick={handleTriggerClick}
           onKeyDown={handleTriggerKeyDown}
@@ -422,7 +546,7 @@ export function DatePicker({
               </NavButton>
             </CalendarHeader>
 
-            <DayGrid>
+            <DayGrid ref={gridRef} onKeyDown={handleGridKeyDown} role="grid">
               {DAY_NAMES.map((dayName) => (
                 <DayHeader key={dayName}>{dayName}</DayHeader>
               ))}
@@ -470,9 +594,13 @@ export function DatePicker({
                       $rangeEnd={isRangeEnd}
                       $inRange={isInRange}
                       disabled={isDisabled}
+                      data-date={formatDateToString(date)}
+                      tabIndex={
+                        focusedDate && isSameDay(date, focusedDate) ? 0 : -1
+                      }
                       aria-label={formatAccessibleDate(date)}
                       aria-pressed={isRangeStart || isRangeEnd}
-                      onClick={() => handleDayClick(cell.day)}
+                      onClick={() => handleSelect(date)}
                     >
                       {cell.day}
                     </DayCell>
@@ -491,9 +619,13 @@ export function DatePicker({
                     $selected={isSelected}
                     $today={isToday}
                     disabled={isDisabled}
+                    data-date={formatDateToString(date)}
+                    tabIndex={
+                      focusedDate && isSameDay(date, focusedDate) ? 0 : -1
+                    }
                     aria-label={formatAccessibleDate(date)}
                     aria-pressed={isSelected}
-                    onClick={() => handleDayClick(cell.day)}
+                    onClick={() => handleSelect(date)}
                   >
                     {cell.day}
                   </DayCell>

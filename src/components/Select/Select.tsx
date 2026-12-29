@@ -1,9 +1,17 @@
-import { useCallback, useId, useRef, useState, useEffect, useLayoutEffect } from "react";
+import {
+  useCallback,
+  useId,
+  useRef,
+  useState,
+  useEffect,
+  useLayoutEffect,
+} from "react";
 import { createPortal } from "react-dom";
 import type { KeyboardEvent } from "react";
 import { ChevronDown, X } from "lucide-react";
 import {
   Wrapper,
+  Label,
   Trigger,
   TriggerText,
   TriggerIcons,
@@ -30,6 +38,8 @@ interface DropdownCoords {
 export function Select({
   options,
   placeholder,
+  label,
+  helperText,
   size = "md",
   variant = "default",
   error,
@@ -43,6 +53,9 @@ export function Select({
   onChange,
   disabled,
   searchable,
+  className,
+  style,
+  ref,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedby,
 }: SelectProps) {
@@ -50,7 +63,9 @@ export function Select({
   const selectId = id ?? generatedId;
   const listId = `${selectId}-list`;
   const searchId = `${selectId}-search`;
+  const hintId = `${selectId}-hint`;
   const errorMessage = typeof error === "string" ? error : undefined;
+  const hasHint = !!(errorMessage || helperText);
 
   const [isOpen, setIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
@@ -72,6 +87,19 @@ export function Select({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLUListElement>(null);
+
+  // Point the internal trigger ref and any consumer-provided ref at the button.
+  const setTriggerRef = useCallback(
+    (node: HTMLButtonElement | null) => {
+      triggerRef.current = node;
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref) {
+        ref.current = node;
+      }
+    },
+    [ref],
+  );
   const searchRef = useRef<HTMLInputElement>(null);
 
   const selectedOption = options.find(
@@ -89,9 +117,11 @@ export function Select({
     if (!triggerRef.current) {
       return;
     }
+
     const rect = triggerRef.current.getBoundingClientRect();
     const viewportHeight = window.innerHeight;
-    const dropdownHeight = dropdownRef.current?.getBoundingClientRect().height ?? 200;
+    const dropdownHeight =
+      dropdownRef.current?.getBoundingClientRect().height ?? 200;
     const spaceBelow = viewportHeight - rect.bottom;
     const openUpward = spaceBelow < dropdownHeight + 4 && rect.top > spaceBelow;
 
@@ -111,6 +141,7 @@ export function Select({
     updateDropdownCoords();
     window.addEventListener("scroll", updateDropdownCoords, true);
     window.addEventListener("resize", updateDropdownCoords);
+
     return () => {
       window.removeEventListener("scroll", updateDropdownCoords, true);
       window.removeEventListener("resize", updateDropdownCoords);
@@ -127,6 +158,7 @@ export function Select({
     if (!isOpen) {
       return;
     }
+
     const handleClickOutside = (event: MouseEvent) => {
       const isInsideWrapper = wrapperRef.current?.contains(
         event.target as Node,
@@ -134,33 +166,54 @@ export function Select({
       const isInsideDropdown = dropdownRef.current?.contains(
         event.target as Node,
       );
+
       if (!isInsideWrapper && !isInsideDropdown) {
         setIsOpen(false);
       }
     };
+
     document.addEventListener("mousedown", handleClickOutside);
+
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen]);
 
+  // Focus the search field when the dropdown opens.
   useEffect(() => {
-    if (isOpen && searchable) {
-      setTimeout(() => searchRef.current?.focus(), 0);
+    if (!isOpen || !searchable) {
+      return;
     }
+
+    const timer = setTimeout(() => searchRef.current?.focus(), 0);
+
+    return () => clearTimeout(timer);
+  }, [isOpen, searchable]);
+
+  // Reset the search + active option on close, and the active option on a new
+  // query. Done during render to avoid cascading-render effects.
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  const [prevQuery, setPrevQuery] = useState(searchQuery);
+
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+
     if (!isOpen) {
       setSearchQuery("");
       setFocusedIndex(-1);
     }
-  }, [isOpen, searchable]);
+  }
 
-  useEffect(() => {
+  if (searchQuery !== prevQuery) {
+    setPrevQuery(searchQuery);
     setFocusedIndex(-1);
-  }, [searchQuery]);
+  }
 
   useEffect(() => {
     if (focusedIndex < 0) {
       return;
     }
+
     const element = document.getElementById(`${listId}-option-${focusedIndex}`);
+
     if (element && typeof element.scrollIntoView === "function") {
       element.scrollIntoView({ block: "nearest" });
     }
@@ -171,12 +224,14 @@ export function Select({
     direction: 1 | -1,
   ): number {
     let index = currentIndex + direction;
+
     while (index >= 0 && index < filteredOptions.length) {
       if (!filteredOptions[index].disabled) {
         return index;
       }
       index += direction;
     }
+
     return currentIndex;
   }
 
@@ -190,6 +245,7 @@ export function Select({
         return i;
       }
     }
+
     return -1;
   }
 
@@ -200,10 +256,12 @@ export function Select({
     if (!isControlled) {
       setInternalValue(option.value);
     }
+
     const syntheticEvent = {
       target: { name: name ?? "", value: option.value },
       currentTarget: { name: name ?? "", value: option.value },
     } as React.ChangeEvent<HTMLSelectElement>;
+
     onChange?.(syntheticEvent);
     setIsOpen(false);
     triggerRef.current?.focus();
@@ -214,10 +272,12 @@ export function Select({
     if (!isControlled) {
       setInternalValue("");
     }
+
     const syntheticEvent = {
       target: { name: name ?? "", value: "" },
       currentTarget: { name: name ?? "", value: "" },
     } as React.ChangeEvent<HTMLSelectElement>;
+
     onChange?.(syntheticEvent);
     onClear?.();
     triggerRef.current?.focus();
@@ -236,12 +296,14 @@ export function Select({
           setFocusedIndex(getFirstEnabledIndex());
         }
       }
+
       return;
     }
 
     if (event.key === "Escape") {
       event.preventDefault();
       setIsOpen(false);
+
       return;
     }
 
@@ -252,24 +314,28 @@ export function Select({
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setFocusedIndex((previous) => getNextEnabledIndex(previous, 1));
+
       return;
     }
 
     if (event.key === "ArrowUp") {
       event.preventDefault();
       setFocusedIndex((previous) => getNextEnabledIndex(previous, -1));
+
       return;
     }
 
     if (event.key === "Home") {
       event.preventDefault();
       setFocusedIndex(getFirstEnabledIndex());
+
       return;
     }
 
     if (event.key === "End") {
       event.preventDefault();
       setFocusedIndex(getLastEnabledIndex());
+
       return;
     }
 
@@ -283,6 +349,7 @@ export function Select({
     if (event.key === "Escape") {
       setIsOpen(false);
       triggerRef.current?.focus();
+
       return;
     }
 
@@ -293,6 +360,7 @@ export function Select({
           ? getFirstEnabledIndex()
           : getNextEnabledIndex(previous, 1),
       );
+
       return;
     }
 
@@ -303,6 +371,7 @@ export function Select({
           ? getLastEnabledIndex()
           : getNextEnabledIndex(previous, -1),
       );
+
       return;
     }
 
@@ -317,7 +386,14 @@ export function Select({
     focusedIndex >= 0 ? `${listId}-option-${focusedIndex}` : undefined;
 
   return (
-    <Wrapper ref={wrapperRef} $fullWidth={fullWidth}>
+    <Wrapper
+      ref={wrapperRef}
+      className={className}
+      style={style}
+      $fullWidth={fullWidth}
+    >
+      {label && <Label htmlFor={selectId}>{label}</Label>}
+
       <WidthSetter aria-hidden="true">
         {placeholder && <TriggerText>{placeholder}</TriggerText>}
         {options.map((option) => (
@@ -326,7 +402,7 @@ export function Select({
       </WidthSetter>
 
       <Trigger
-        ref={triggerRef}
+        ref={setTriggerRef}
         id={selectId}
         type="button"
         role="combobox"
@@ -338,7 +414,11 @@ export function Select({
         }
         aria-invalid={!!error}
         aria-label={ariaLabel}
-        aria-describedby={ariaDescribedby}
+        aria-describedby={
+          [ariaDescribedby, hasHint ? hintId : undefined]
+            .filter(Boolean)
+            .join(" ") || undefined
+        }
         $size={size}
         $variant={variant}
         $error={!!error}
@@ -377,7 +457,9 @@ export function Select({
             style={{
               position: "fixed",
               top: dropdownCoords.openUpward ? "auto" : dropdownCoords.top,
-              bottom: dropdownCoords.openUpward ? dropdownCoords.bottom : "auto",
+              bottom: dropdownCoords.openUpward
+                ? dropdownCoords.bottom
+                : "auto",
               left: dropdownCoords.left,
               width: dropdownCoords.width,
             }}
@@ -423,7 +505,11 @@ export function Select({
           document.body,
         )}
 
-      {errorMessage && <HelperText $error>{errorMessage}</HelperText>}
+      {hasHint && (
+        <HelperText id={hintId} $error={!!error}>
+          {errorMessage ?? helperText}
+        </HelperText>
+      )}
     </Wrapper>
   );
 }

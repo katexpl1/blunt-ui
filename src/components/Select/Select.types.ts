@@ -1,4 +1,4 @@
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, CSSProperties, Ref } from "react";
 
 export type SelectSize = "sm" | "md" | "lg";
 
@@ -13,6 +13,8 @@ export interface SelectOption {
 export interface SelectProps {
   options: SelectOption[];
   placeholder?: string;
+  label?: string;
+  helperText?: string;
   size?: SelectSize;
   variant?: SelectVariant;
   error?: boolean | string;
@@ -26,6 +28,9 @@ export interface SelectProps {
   onChange?: (e: ChangeEvent<HTMLSelectElement>) => void;
   disabled?: boolean;
   searchable?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  ref?: Ref<HTMLButtonElement>;
   "aria-label"?: string;
   "aria-describedby"?: string;
 }

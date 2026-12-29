@@ -10,6 +10,7 @@ export interface CheckboxProps extends Omit<
   size?: CheckboxSize;
   error?: boolean | string;
   helperText?: string;
+  indeterminate?: boolean;
   color?: string;
   borderColor?: string;
   checkColor?: string;

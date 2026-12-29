@@ -1,11 +1,18 @@
+import type { CSSProperties, Ref } from "react";
+
 export type DatePickerSize = "sm" | "md" | "lg";
 
 export interface DatePickerProps {
   // Single mode (unchanged)
   name?: string;
   value?: string;
-  // Shared
-  onChange: (name: string, value: string) => void;
+  className?: string;
+  style?: CSSProperties;
+  ref?: Ref<HTMLDivElement>;
+  // Shared. Date pickers report a (fieldName, dateString) pair rather than a
+  // DOM ChangeEvent — like Ant Design and MUI — because a date isn't a plain
+  // input value, and range mode needs the field name to route from/to.
+  onChange?: (name: string, value: string) => void;
   label?: string;
   size?: DatePickerSize;
   disabled?: boolean;

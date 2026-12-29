@@ -28,12 +28,12 @@ export const Placeholder: Story = {
 };
 
 export const Controlled: Story = {
-  render: () => {
+  render: (args) => {
     const [value, setValue] = useState("Controlled value");
 
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <Editable value={value} onSubmit={setValue} />
+        <Editable {...args} value={value} onSubmit={setValue} />
         <span style={{ fontSize: 12, color: "#666" }}>Value: {value}</span>
       </div>
     );
@@ -48,6 +48,7 @@ export const Disabled: Story = {
 };
 
 export const InTable: Story = {
+  parameters: { controls: { disable: true } },
   render: () => {
     const [rows, setRows] = useState([
       { id: "T-01", task: "Design system audit", estimate: "3d" },

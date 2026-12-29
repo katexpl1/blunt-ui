@@ -96,7 +96,9 @@ describe("Modal component", () => {
         Content
       </Modal>,
     );
+
     const backdrop = screen.getByRole("dialog").parentElement!;
+
     fireEvent.mouseDown(backdrop);
     fireEvent.click(backdrop);
     expect(onClose).toHaveBeenCalledTimes(1);

@@ -24,7 +24,9 @@ describe("Editable", () => {
 
     render(<Editable defaultValue="hello" onSubmit={onSubmit} />);
     fireEvent.click(screen.getByText("hello"));
+
     const input = screen.getByRole("textbox");
+
     fireEvent.change(input, { target: { value: "world" } });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onSubmit).toHaveBeenCalledWith("world");
@@ -36,7 +38,9 @@ describe("Editable", () => {
 
     render(<Editable defaultValue="original" onCancel={onCancel} />);
     fireEvent.click(screen.getByText("original"));
+
     const input = screen.getByRole("textbox");
+
     fireEvent.change(input, { target: { value: "changed" } });
     fireEvent.keyDown(input, { key: "Escape" });
     expect(onCancel).toHaveBeenCalledWith("original");
@@ -54,7 +58,9 @@ describe("Editable", () => {
 
     render(<Editable defaultValue="hello" onChange={onChange} />);
     fireEvent.click(screen.getByText("hello"));
+
     const input = screen.getByRole("textbox");
+
     fireEvent.change(input, { target: { value: "new" } });
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onChange).toHaveBeenCalledWith("new");

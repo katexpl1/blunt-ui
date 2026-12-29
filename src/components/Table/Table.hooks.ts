@@ -32,6 +32,7 @@ function nextSort(active: SortState | null, key: string): SortState | null {
   if (active.direction === "asc") {
     return { key, direction: "desc" };
   }
+
   return null;
 }
 
@@ -56,10 +57,12 @@ export function useTableSort<T extends Record<string, unknown>>({
 
   const handleSort = (key: string): SortState | null => {
     const newSort = nextSort(activeSort, key);
+
     if (!isControlled) {
       setInternalSort(newSort);
     }
     onSortChange?.(newSort);
+
     return newSort;
   };
 
@@ -67,10 +70,12 @@ export function useTableSort<T extends Record<string, unknown>>({
     if (isControlled || !activeSort) {
       return data;
     }
+
     return [...data].sort((a, b) => {
       const av = a[activeSort.key] as string | number;
       const bv = b[activeSort.key] as string | number;
       const cmp = av < bv ? -1 : av > bv ? 1 : 0;
+
       return activeSort.direction === "asc" ? cmp : -cmp;
     });
   }, [data, activeSort, isControlled]);
@@ -87,6 +92,7 @@ export function getPageNumbers(
   }
 
   const pages: (number | "...")[] = [1];
+
   if (current > ELLIPSIS_THRESHOLD) {
     pages.push("...");
   }
@@ -101,6 +107,7 @@ export function getPageNumbers(
     pages.push("...");
   }
   pages.push(total);
+
   return pages;
 }
 
@@ -142,7 +149,9 @@ export function useTablePagination<T>({
     if (!pageSize || isServerPagination) {
       return data;
     }
+
     const start = (activePage - 1) * pageSize;
+
     return data.slice(start, start + pageSize);
   }, [data, pageSize, activePage, isServerPagination]);
 

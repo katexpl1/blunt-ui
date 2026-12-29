@@ -42,16 +42,19 @@ function ToastEntry({
 }) {
   useEffect(() => {
     const duration = toast.duration ?? 4000;
+
     if (duration === 0) {
       return;
     }
+
     const timer = setTimeout(() => onClose(toast.id), duration);
+
     return () => clearTimeout(timer);
   }, [toast.id, toast.duration, onClose]);
 
   return (
     <ToastItem
-      $variant={toast.variant ?? "info"}
+      $variant={toast.variant ?? "neutral"}
       $closing={toast.closing}
       $isTop={isTop}
       role="alert"
@@ -86,8 +89,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const show = useCallback((options: ToastOptions) => {
     const id = Date.now();
+
     setToasts((previous) => {
       const updated = [...previous, { ...options, id, closing: false }];
+
       return updated.length > MAX_TOASTS
         ? updated.slice(updated.length - MAX_TOASTS)
         : updated;
@@ -98,6 +103,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     type ShortOpts = Omit<ToastOptions, "message" | "variant">;
 
     return Object.assign((options: ToastOptions) => show(options), {
+      neutral: (message: string, opts?: ShortOpts) =>
+        show({ ...opts, message, variant: "neutral" }),
       success: (message: string, opts?: ShortOpts) =>
         show({ ...opts, message, variant: "success" }),
       error: (message: string, opts?: ShortOpts) =>

@@ -45,11 +45,19 @@ export const Default: Story = {
 };
 
 export const Variants: Story = {
+  parameters: { controls: { disable: true } },
   render: () => {
-    const variants: ToastVariant[] = ["success", "error", "warning", "info"];
+    const variants: ToastVariant[] = [
+      "neutral",
+      "success",
+      "error",
+      "warning",
+      "info",
+    ];
     const [openVariant, setOpenVariant] = useState<ToastVariant | null>(null);
 
     const messages: Record<ToastVariant, string> = {
+      ["neutral"]: "Here is a neutral notification",
       ["success"]: "This action was successfull!",
       ["error"]: "Updating item action failed",
       ["warning"]: "Are you sure you want to continue?",
@@ -81,6 +89,7 @@ export const Variants: Story = {
 };
 
 export const Positions: Story = {
+  parameters: { controls: { disable: true } },
   render: () => {
     const positions: ToastPosition[] = [
       "bottom-right",

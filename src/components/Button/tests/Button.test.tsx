@@ -26,12 +26,13 @@ describe("Button component", () => {
     expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
-  it("shows Loading... and is disabled when isLoading", () => {
+  it("keeps its label, shows a spinner and is disabled when isLoading", () => {
     render(<Button isLoading>Click</Button>);
 
-    const btn = screen.getByText("Loading...");
+    const btn = screen.getByRole("button", { name: "Click" });
 
     expect(btn).toBeDisabled();
+    expect(btn).toHaveAttribute("aria-busy", "true");
   });
 
   it("is disabled when disabled prop is set", () => {

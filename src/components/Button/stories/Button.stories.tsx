@@ -8,7 +8,12 @@ const meta: Meta<typeof Button> = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["primary", "secondary", "outline"] satisfies ButtonVariant[],
+      options: [
+        "primary",
+        "secondary",
+        "outline",
+        "danger",
+      ] satisfies ButtonVariant[],
     },
     size: {
       control: "select",
@@ -41,9 +46,16 @@ export const Outline: Story = {
   },
 };
 
+export const Danger: Story = {
+  args: {
+    children: "Delete",
+    variant: "danger",
+  },
+};
+
 export const Loading: Story = {
   args: {
-    children: "Click Me",
+    children: "Loading",
     isLoading: true,
   },
 };

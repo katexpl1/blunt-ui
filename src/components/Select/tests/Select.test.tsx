@@ -127,7 +127,9 @@ describe("Select", () => {
     const onChange = jest.fn();
 
     render(<Select options={options} onChange={onChange} />);
+
     const trigger = screen.getByRole("combobox");
+
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     fireEvent.keyDown(trigger, { key: "Enter" });
     expect(onChange).toHaveBeenCalledWith(

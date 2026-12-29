@@ -1,6 +1,6 @@
 # blunt-ui
 
-A React component library I built for myself and started using across projects. Neo-brutalism aesthetic - thick borders, offset shadows, high contrast. No animations, no gradients, no magic. Just components that do what they say.
+A set of accessible, fully-typed React components I built for myself and use across projects. Everything is driven by design tokens, so it looks neutral out of the box and you can match it to any brand by changing one theme object.
 
 Built with React, TypeScript, and styled-components.
 
@@ -27,7 +27,9 @@ import { ThemeProvider, GlobalStyles } from "blunt-ui";
 </ThemeProvider>;
 ```
 
-If you're using `useToast` or `useConfirm`, add their providers here too - more on those below.
+If you use `useToast` or `useConfirm`, add their providers here too — more on those below.
+
+Every component takes `className` and `style`, so you can position or tweak it from the outside. The components use styled-components (which runs in the browser), so the package is marked `"use client"` — it works in Next.js App Router without extra setup.
 
 ## Running locally
 
@@ -45,9 +47,9 @@ npm run build
 
 ### Badge
 
-Small inline label for statuses, tags, counts - wherever you need a bit of color-coded context.
+Small inline label for statuses, tags, or counts.
 
-Variants: `primary`, `neutral`, `success`, `error`, `warning`, `info`. Sizes: `sm` (default), `md`.
+Variants: `primary`, `success`, `error`, `warning`, `info`. Sizes: `sm` (default), `md`.
 
 ```tsx
 <Badge variant="success">Active</Badge>
@@ -56,29 +58,29 @@ Variants: `primary`, `neutral`, `success`, `error`, `warning`, `info`. Sizes: `s
 
 ### Button
 
-Three variants: `primary` (filled), `secondary` (muted fill), `outline` (border only). Sizes: `sm`, `md`, `lg`.
+Four variants: `primary` (filled), `secondary` (gray fill), `outline` (border only), `danger` (for destructive actions). Sizes: `sm`, `md`, `lg`.
 
 ```tsx
 <Button variant="primary" onClick={handleSave}>Save</Button>
-<Button variant="outline" isLoading={submitting}>Submit</Button>
+<Button variant="danger" isLoading={submitting}>Delete</Button>
 ```
 
-`isLoading` disables the button and swaps the label for "Loading..." - no spinner, keeps the layout stable. The `as` prop lets you swap the underlying element, which is useful when you want a `<Link>` from your router but with button styles.
+`isLoading` disables the button and shows a small spinner next to the label (the label stays, so the width doesn't jump). The `as` prop swaps the underlying element — handy when you want a router `<Link>` that looks like a button.
 
 ### Input
 
-Standard text input with a label, optional helper text, error state, left/right icon slots, and a clearable option.
+Text input with a label, optional helper text, error state, left/right icon slots, and a clearable option.
 
 ```tsx
 <Input label="Email" type="email" error="Enter a valid email" />
 <Input label="Search" clearable leftElement={<SearchIcon />} onClear={() => setValue("")} />
 ```
 
-`error` accepts a string (shows a message below) or `true` (just turns the border red). Same pattern used across all form inputs.
+`error` takes a string (shows a message below and turns the border red) or `true` (just the red border). Every form input in the library works this way.
 
 ### Textarea
 
-Multi-line input. Same props as Input - `label`, `helperText`, `error`, `fullWidth`. Variants: `default`, `outlined`. Sizes: `sm`, `md`, `lg`.
+Multi-line input. Same props as Input — `label`, `helperText`, `error`, `fullWidth`. Variants: `default`, `outlined`. Sizes: `sm`, `md`, `lg`.
 
 ```tsx
 <Textarea label="Notes" helperText="Max 500 chars" />
@@ -96,30 +98,43 @@ Multi-line input. Same props as Input - `label`, `helperText`, `error`, `fullWid
 <Checkbox label="Required field" error="You must accept the terms" />
 ```
 
-Sizes: `sm`, `md`. Shows an error message below when `error` is a string, turns the border red when `error` is a boolean.
+Sizes: `sm`, `md`. Set `indeterminate` for the "partly selected" dash — the usual case for a "select all" box when only some rows are checked.
+
+```tsx
+<Checkbox label="Select all" indeterminate onChange={toggleAll} />
+```
 
 ### Radio
 
-Same hidden-input pattern as Checkbox, but circular. Use multiple radios with the same `name` for a group, or manage `checked` yourself.
+A single radio. For a set of options, wrap them in `RadioGroup` (below) — that's the easy path. On its own, give several radios the same `name` and manage `checked` yourself.
 
 ```tsx
-{
-  ["remote", "hybrid", "on-site"].map((option) => (
-    <Radio
-      key={option}
-      name="workMode"
-      value={option}
-      label={option}
-      checked={value === option}
-      onChange={(e) => setValue(e.target.value)}
-    />
-  ));
-}
+<Radio
+  name="plan"
+  value="free"
+  label="Free"
+  checked={value === "free"}
+  onChange={onChange}
+/>
 ```
+
+### RadioGroup
+
+Manages a set of radios for you: one selected value, a shared `name`, and arrow-key navigation (the browser handles that once the radios share a name). Works controlled (`value` + `onChange`) or uncontrolled (`defaultValue`).
+
+```tsx
+<RadioGroup label="Choose a plan" value={plan} onChange={setPlan}>
+  <Radio value="free" label="Free" />
+  <Radio value="pro" label="Pro" />
+  <Radio value="team" label="Team" />
+</RadioGroup>
+```
+
+`onChange` gives you the selected value as a string. Set `orientation="horizontal"` to lay the options out in a row, or `disabled` to disable the whole group.
 
 ### Switch
 
-A toggle. Same API as Checkbox - `checked` + `onChange`. Sizes: `sm`, `md`.
+A toggle. Same API as Checkbox — `checked` + `onChange`. Sizes: `sm`, `md`.
 
 ```tsx
 <Switch
@@ -131,10 +146,11 @@ A toggle. Same API as Checkbox - `checked` + `onChange`. Sizes: `sm`, `md`.
 
 ### Select
 
-Custom dropdown - full keyboard navigation (arrow keys, Enter, Escape, Home/End), styled to match the rest of the library. `onChange` fires a synthetic event with `name` and `value`, so it works with `useForm.handleChange` without any changes.
+Custom dropdown with full keyboard support (arrow keys, Enter, Escape, Home/End) and an optional search box. `onChange` fires an event with `name` and `value` on `target`, so it drops into `useForm.handleChange` without changes. Also takes `label` and `helperText` like the other inputs.
 
 ```tsx
 <Select
+  label="Role"
   options={[{ value: "frontend", label: "Frontend dev" }]}
   placeholder="Pick one"
   value={value}
@@ -146,7 +162,7 @@ Custom dropdown - full keyboard navigation (arrow keys, Enter, Escape, Home/End)
 
 ### Editable
 
-Click-to-edit inline text. Renders as plain text, turns into an input when clicked. Enter confirms, Escape cancels, blur also confirms.
+Click-to-edit inline text. Shows as plain text, turns into an input when clicked. Enter confirms, Escape cancels, clicking away also confirms.
 
 ```tsx
 <Editable defaultValue="Untitled" onSubmit={(v) => save(v)} />
@@ -165,14 +181,12 @@ For controlled mode, pass `value` + `onChange`:
 
 ### Field
 
-A read-only label + value pair. Useful for detail views or anywhere you're displaying data rather than collecting it.
+A read-only label + value pair, for detail views where you're showing data rather than collecting it. Pass `href` and the value becomes a link.
 
 ```tsx
 <Field label="Status" value="Active" />
 <Field label="Profile" value="View profile" href="/profile" />
 ```
-
-Pass `href` and the value becomes a link.
 
 ### Modal
 
@@ -185,10 +199,10 @@ Opens in a portal on `document.body`. Traps focus, locks body scroll, closes on 
   title="Delete item"
   footer={
     <>
-      <Button variant="outline" onClick={() => setIsOpen(false)}>
+      <Button variant="secondary" onClick={() => setIsOpen(false)}>
         Cancel
       </Button>
-      <Button variant="primary" onClick={handleDelete}>
+      <Button variant="danger" onClick={handleDelete}>
         Delete
       </Button>
     </>
@@ -198,13 +212,13 @@ Opens in a portal on `document.body`. Traps focus, locks body scroll, closes on 
 </Modal>
 ```
 
-The `footer` slot is where you put action buttons - it renders at the bottom of the modal, separated from the content.
+The `footer` slot renders at the bottom, separated from the content — put your action buttons there.
 
 ### Toast
 
-Auto-dismisses after 4 seconds. Set `duration={0}` if you need it to stay until the user closes it manually.
+Auto-dismisses after 4 seconds. Set `duration={0}` to keep it open until the user closes it.
 
-Variants: `success`, `error`, `warning`, `info`. Positions: `bottom-right`, `bottom-left`, `top-right`, `top-left`.
+Variants: `neutral` (default), `success`, `error`, `warning`, `info`. Positions: `bottom-right`, `bottom-left`, `top-right`, `top-left`.
 
 ```tsx
 <Toast
@@ -215,11 +229,11 @@ Variants: `success`, `error`, `warning`, `info`. Positions: `bottom-right`, `bot
 />
 ```
 
-In practice you'll probably want `useToast` instead - see hooks below.
+In practice you'll usually want `useToast` instead — see hooks below.
 
 ### Form
 
-`Form` is a flex column wrapper that calls `e.preventDefault()` for you. `FormField` handles the label, error message, helper text, and `htmlFor` wiring - so you don't have to manage IDs manually.
+`Form` is a flex column wrapper that calls `e.preventDefault()` for you. `FormField` handles the label, error message, helper text, and `htmlFor` wiring, so you don't manage IDs by hand.
 
 ```tsx
 <Form onSubmit={handleSubmit}>
@@ -236,11 +250,11 @@ In practice you'll probably want `useToast` instead - see hooks below.
 </Form>
 ```
 
-Pair with `useForm` for validation - they're designed to work together.
+Pair it with `useForm` for validation — they're built to work together.
 
 ### Link
 
-Styled anchor. Variants: `default` and `subtle` (less prominent, for secondary links). Pass `external` and it adds `target="_blank"` and `rel="noopener noreferrer"` so you don't have to remember.
+Styled anchor. Variants: `default` and `subtle` (quieter, for secondary links). Pass `external` and it adds `target="_blank"` and `rel="noopener noreferrer"` for you.
 
 ```tsx
 <Link href="/docs">Documentation</Link>
@@ -249,7 +263,7 @@ Styled anchor. Variants: `default` and `subtle` (less prominent, for secondary l
 
 ### CollapsibleCard
 
-A card with a header you can click to show/hide the content. Works uncontrolled out of the box - just use `defaultOpen` and forget about it. For controlled mode, pass `open` + `onToggle`.
+A card with a header you click to show or hide the content. Works uncontrolled with `defaultOpen`; for controlled mode pass `open` + `onToggle`.
 
 ```tsx
 <CollapsibleCard title="Details" subtitle="Optional subtitle" defaultOpen>
@@ -257,7 +271,7 @@ A card with a header you can click to show/hide the content. Works uncontrolled 
 </CollapsibleCard>
 ```
 
-`accentColor` tints the left border and the chevron icon. `headerActions` is a slot for extra stuff in the header - a badge, a button, whatever.
+`accentColor` tints the left border and the chevron. `headerActions` is a slot for extra items in the header, like a badge or a button.
 
 ```tsx
 <CollapsibleCard
@@ -280,11 +294,11 @@ Loading indicator. Sizes: `sm`, `md`, `lg`. Weights: `thin`, `normal`, `bold`. Y
 <Spinner size="lg" weight="thin" color="#f97316" label="Loading data..." />
 ```
 
-`label` sets an `aria-label` for screen readers but doesn't render visibly.
+`label` sets an `aria-label` for screen readers; it isn't shown on screen.
 
 ### Table
 
-Read-only table with sorting and pagination built in. Define columns, pass data - that's the basic case.
+Read-only table with sorting and pagination built in. Define columns, pass data — that's the basic case.
 
 ```tsx
 const columns = [
@@ -304,17 +318,17 @@ const columns = [
 />;
 ```
 
-**Sorting** - add `sortable: true` to a column. Client-side by default. To sort server-side, pass `sort` + `onSortChange` - the table just shows the indicator and tells you what changed, you handle the data.
+**Sorting** — add `sortable: true` to a column. Client-side by default. For server-side sorting, pass `sort` + `onSortChange`; the table shows the indicator and tells you what changed, you fetch the data.
 
-**Pagination** - set `pageSize` and the table slices the data automatically. For server-side pagination, also pass `totalRows` (so it knows how many pages exist) and control `page` + `onPageChange` yourself. Use `onChange` if you need both sort and page changes in one callback.
+**Pagination** — set `pageSize` and the table slices the data. For server-side pagination, also pass `totalRows` and control `page` + `onPageChange` yourself. Use `onChange` if you want sort and page changes in one callback.
 
-**Other props** - `loading` shows skeleton rows while data loads. `stickyHeader` keeps the header visible on scroll. `caption` adds an accessible `<caption>`.
+**Scrolling** — `stickyHeader` keeps the header in place while the body scrolls; pair it with `maxHeight` so there's something to scroll. `loading` shows skeleton rows. `caption` adds an accessible `<caption>`.
 
-Color props if you need to match a specific theme: `borderColor`, `headerColor`, `rowColor`, `stripeColor`.
+Color props for matching a specific theme: `borderColor`, `headerColor`, `rowColor`, `stripeColor`.
 
 ### ConfirmDialog
 
-A specialized modal for destructive actions. Two variants: `default` and `danger` (the confirm button turns red). Wrap this in `useConfirm` if you're triggering it programmatically.
+A modal for confirming an action. Variants: `default` and `danger` (the confirm button uses the danger style). Wrap it in `useConfirm` if you trigger it from code.
 
 ```tsx
 <ConfirmDialog
@@ -330,18 +344,17 @@ A specialized modal for destructive actions. Two variants: `default` and `danger
 
 ### DatePicker
 
-Calendar date picker. Stores the value as an ISO string (`"YYYY-MM-DD"` or `""`) so it plays nicely with `useForm` without any conversion. `onChange` fires `(name, value)` - same as `setFieldValue`.
+Calendar date picker. Stores the value as an ISO string (`"YYYY-MM-DD"` or `""`) so it works with `useForm` without converting anything. `onChange` fires `(name, value)` — the same shape as `setFieldValue`.
 
 Sizes: `sm`, `md`, `lg`. Supports `minDate`, `maxDate`, `clearable`, `label`, `error`, `helperText`.
 
 ```tsx
-// Standalone
 const [date, setDate] = useState("");
 
 <DatePicker name="date" value={date} onChange={(_, v) => setDate(v)} />;
 ```
 
-With `useForm`, just pass `setFieldValue` straight in:
+With `useForm`, pass `setFieldValue` straight in:
 
 ```tsx
 const { values, setFieldValue } = useForm({
@@ -356,7 +369,7 @@ const { values, setFieldValue } = useForm({
 />;
 ```
 
-`formatDate` changes how the picked date shows in the trigger:
+`formatDate` changes how the picked date reads in the trigger:
 
 ```tsx
 <DatePicker
@@ -373,7 +386,7 @@ const { values, setFieldValue } = useForm({
 
 ### useToast
 
-Wrap your app with `ToastProvider` once, then call `useToast()` anywhere you need to fire a notification.
+Wrap your app with `ToastProvider` once, then call `useToast()` anywhere you need a notification.
 
 ```tsx
 // main.tsx or App.tsx
@@ -385,6 +398,7 @@ Wrap your app with `ToastProvider` once, then call `useToast()` anywhere you nee
 ```tsx
 const { toast } = useToast();
 
+toast.neutral("Copied to clipboard.");
 toast.success("Saved!");
 toast.error("Something went wrong.");
 toast.warning("Are you sure?");
@@ -393,7 +407,7 @@ toast.info("New version available.");
 
 ### useConfirm
 
-Same pattern as `useToast` - provider at the top, hook wherever you need it. Returns a promise so you can `await` the user's decision.
+Same setup as `useToast` — provider at the top, hook wherever you need it. It returns a promise, so you can `await` the user's answer instead of tracking open/close state yourself.
 
 ```tsx
 <ConfirmProvider>
@@ -415,11 +429,9 @@ const handleDelete = async () => {
 };
 ```
 
-Much cleaner than managing open/close state for every confirm dialog in your app.
-
 ### useForm
 
-Handles values, touched state, validation, and errors. Errors only show after a field has been touched or a submit was attempted - no red borders on page load.
+Handles values, touched state, validation, and errors. Errors only show after a field has been touched or a submit was attempted — no red borders on page load.
 
 ```tsx
 const { values, errors, handleChange, handleBlur, handleSubmit, reset } =
@@ -438,9 +450,9 @@ const { values, errors, handleChange, handleBlur, handleSubmit, reset } =
   });
 ```
 
-Each input's `name` needs to match a key in `initialValues`. `reset()` puts everything back to the initial state.
+Each input's `name` has to match a key in `initialValues`. `reset()` puts everything back to the initial state.
 
-The library ships with validators you can use in the `validate` function:
+The library ships with validators for the `validate` function:
 
 ```tsx
 import {
@@ -458,11 +470,11 @@ validate: (v) => ({
 });
 ```
 
-`composeValidators` runs validators left to right and returns the first error. Available validators: `required`, `minLength`, `maxLength`, `isEmail`, `isUrl`, `pattern`.
+`composeValidators` runs validators left to right and returns the first error. Available: `required`, `minLength`, `maxLength`, `isEmail`, `isUrl`, `pattern`.
 
 ### useTable
 
-A small helper for server-side table state. Tracks the current sort and page so you can pass them to a fetch call, then hands everything back to `<Table>` as controlled props.
+A small helper for server-side table state. It tracks the current sort and page so you can pass them to a fetch call, then hands them back to `<Table>` as controlled props.
 
 ```tsx
 const { sort, page, onSortChange, onPageChange } = useTable({ defaultPage: 1 });
@@ -483,18 +495,36 @@ useEffect(() => {
 />;
 ```
 
-Changing the sort resets the page to 1 automatically - saves you from ending up on page 5 of a different sort order. Pass `defaultSort` if you need a column pre-sorted on first load.
+Changing the sort resets the page to 1, so you don't end up on page 5 of a different order. Pass `defaultSort` for a column that's pre-sorted on first load.
 
 ---
 
-## Design tokens
+## Theming
 
-Everything lives in `src/themes/neo-brutal.ts` - colors, spacing, font sizes, font weights, border radius. All components pull from the theme, so changing a single token updates the look everywhere.
+The theme is a two-tier token system. Raw values (palette, spacing, radius, type scales) live in `src/themes/tokens.ts`. Components never read those directly — they read the **semantic** layer in `src/themes/types.ts`: `surface`, `text`, `border`, `accent`, status colours, and so on. Change a token once and it updates everywhere.
 
-The accent color is the only thing I designed to be easily swappable:
+The default theme is neutral (near-black accent). To brand it, pass a single accent colour to `createTheme`:
 
-```ts
-import { createNeoBrutalTheme } from "blunt-ui";
+```tsx
+import { ThemeProvider, createTheme } from "blunt-ui";
 
-const theme = createNeoBrutalTheme("#f97316"); // swap yellow for orange
+const theme = createTheme("#4f46e5"); // your brand colour
+
+<ThemeProvider theme={theme}>
+  <App />
+</ThemeProvider>;
 ```
+
+It keeps the neutral surfaces and derives the hover, pressed, and subtle shades from your colour. For a fully custom look, pass any object that satisfies the `Theme` type.
+
+There's also a bolder built-in theme if you want it:
+
+```tsx
+import { ThemeProvider, neoBrutalTheme } from "blunt-ui";
+
+<ThemeProvider theme={neoBrutalTheme}>
+  <App />
+</ThemeProvider>;
+```
+
+`createNeoBrutalTheme(accent)` builds that one with a custom accent. Every theme is expressed through token values alone — no per-component branching.

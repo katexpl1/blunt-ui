@@ -10,7 +10,6 @@ const meta: Meta<typeof Badge> = {
       control: "select",
       options: [
         "primary",
-        "neutral",
         "success",
         "error",
         "warning",
@@ -25,14 +24,18 @@ export default meta;
 type Story = StoryObj<typeof Badge>;
 
 export const Primary: Story = {
-  args: { children: "primary", variant: "primary" },
+  args: {
+    children: "primary",
+    variant: "primary",
+    size: "md",
+  },
 };
 
 export const AllVariants: Story = {
+  parameters: { controls: { disable: true } },
   render: () => (
     <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
       <Badge variant="primary">primary</Badge>
-      <Badge variant="neutral">neutral</Badge>
       <Badge variant="success">success</Badge>
       <Badge variant="error">error</Badge>
       <Badge variant="warning">warning</Badge>
@@ -42,6 +45,7 @@ export const AllVariants: Story = {
 };
 
 export const Sizes: Story = {
+  parameters: { controls: { disable: true } },
   render: () => (
     <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
       <Badge size="sm">small</Badge>

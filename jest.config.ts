@@ -10,11 +10,6 @@ const config: Config = {
 
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   testPathIgnorePatterns: ["/node_modules/", "/dist/"],
-  globals: {
-    "ts-jest": {
-      tsconfig: "tsconfig.app.json",
-    },
-  },
 };
 
 export default config;

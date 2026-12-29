@@ -15,6 +15,10 @@ const meta: Meta<typeof Spinner> = {
       options: ["thin", "normal", "bold"] satisfies SpinnerWeight[],
     },
     color: { control: "color" },
+    label: {
+      control: "text",
+      description: "Accessible name (aria-label) — not shown visually.",
+    },
   },
 };
 
@@ -29,6 +33,7 @@ export const Default: Story = {
 };
 
 export const Sizes: Story = {
+  parameters: { controls: { disable: true } },
   render: () => (
     <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
       <Spinner size="sm" />
@@ -39,6 +44,7 @@ export const Sizes: Story = {
 };
 
 export const Weights: Story = {
+  parameters: { controls: { disable: true } },
   render: () => (
     <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
       <Spinner weight="thin" size="lg" />

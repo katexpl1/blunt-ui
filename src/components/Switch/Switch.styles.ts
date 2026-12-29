@@ -12,7 +12,7 @@ export const SwitchLabel = styled.label<{ $disabled?: boolean }>`
   align-items: center;
   gap: ${({ theme }) => theme.spacing[2]};
   cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
-  opacity: ${({ $disabled }) => ($disabled ? 0.6 : 1)};
+  opacity: ${({ $disabled }) => ($disabled ? 0.5 : 1)};
 `;
 
 export const HiddenInput = styled.input`
@@ -30,29 +30,22 @@ export const HiddenInput = styled.input`
 
 export const SwitchTrack = styled.div<{
   $checked?: boolean;
+  $disabled?: boolean;
   $size?: SwitchSize;
   $color?: string;
   $borderColor?: string;
 }>`
   position: relative;
   flex-shrink: 0;
-  border-radius: 9999px;
-  border: ${({ theme }) => theme.brutalism?.borderWidth ?? "2px"} solid
-    ${({ $borderColor, theme }) => $borderColor ?? theme.colors.neutral[900]};
-  background-color: ${({ $checked, $color, theme }) =>
+  border-radius: ${({ theme }) => theme.radius.pill};
+  border: none;
+  background-color: ${({ $checked, $color, $borderColor, theme }) =>
     $checked
-      ? ($color ?? theme.colors.primary[500])
-      : theme.colors.neutral[200]};
+      ? ($color ?? theme.colors.accent)
+      : ($borderColor ?? theme.colors.surfaceMuted)};
   transition:
-    background-color 0.15s,
-    box-shadow 0.15s;
-
-  ${({ $checked, theme }) =>
-    $checked &&
-    css`
-      box-shadow: ${theme.brutalism?.shadowOffset ?? "4px"}
-        ${theme.brutalism?.shadowOffset ?? "4px"} 0 ${theme.colors.neutral[900]};
-    `}
+    background-color ${({ theme }) => theme.transitions.fast},
+    box-shadow ${({ theme }) => theme.transitions.fast};
 
   ${({ $size = "md" }) => {
     const sizes: Record<SwitchSize, ReturnType<typeof css>> = {
@@ -74,22 +67,24 @@ export const SwitchTrack = styled.div<{
     position: absolute;
     top: 50%;
     border-radius: 50%;
-    background-color: ${({ theme }) => theme.colors.neutral[0]};
-    border: 2px solid ${({ theme }) => theme.colors.neutral[900]};
-    transition: transform 0.15s;
+    background-color: ${({ theme }) => theme.colors.surface};
+    box-shadow: ${({ theme }) => theme.shadows.sm};
+    transition: transform ${({ theme }) => theme.transitions.fast};
 
     ${({ $size = "md", $checked }) => {
+      /* track sm 36 / md 44, thumb sm 12 / md 16, symmetric 4px inset:
+         off = 4px, on = track - thumb - 4px */
       const smThumb = css`
         width: 12px;
         height: 12px;
         margin-top: -6px;
-        transform: translateX(${$checked ? "calc(100% + 4px)" : "2px"});
+        transform: translateX(${$checked ? "20px" : "4px"});
       `;
       const mdThumb = css`
         width: 16px;
         height: 16px;
         margin-top: -8px;
-        transform: translateX(${$checked ? "calc(100% + 4px)" : "2px"});
+        transform: translateX(${$checked ? "24px" : "4px"});
       `;
 
       return $size === "sm" ? smThumb : mdThumb;
@@ -98,7 +93,6 @@ export const SwitchTrack = styled.div<{
 `;
 
 export const LabelText = styled.span<{ $size?: SwitchSize }>`
-  font-size: ${({ $size = "md", theme }) =>
-    $size === "sm" ? theme.fontSizes.sm : theme.fontSizes.md};
+  font-size: ${({ theme }) => theme.fontSizes.sm};
   font-weight: ${({ theme }) => theme.fontWeights.medium};
 `;

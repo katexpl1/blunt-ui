@@ -1,105 +1,34 @@
-import { useState, useDeferredValue, useMemo } from "react";
-import { Badge } from "../components/Badge";
-import { Button } from "../components/Button";
-import { Link } from "../components/Link";
-import {
-  ThemeProvider,
-  GlobalStyles,
-  createNeoBrutalTheme,
-  neoBrutalTheme,
-} from "../themes";
-import {
-  Page,
-  Card,
-  CardAccent,
-  CardBody,
-  Title,
-  Subtitle,
-  BadgeRow,
-  Actions,
-  Credit,
-  ColorPickerRow,
-  ColorPickerLabel,
-  ColorInput,
-} from "./App.styles";
-import { BADGES } from "./App.consts";
+import { useEffect, useMemo, useState } from "react";
+import { ThemeProvider, GlobalStyles } from "../themes";
+import { makeTheme } from "./App.theme";
+import { ACCENTS } from "./App.consts";
+import { Landing } from "./Landing";
+
+const ACCENT_KEY = "blunt-ui-accent";
 
 function App() {
-  const [accent, setAccent] = useState(neoBrutalTheme.colors.primary[500]);
-  const deferredAccent = useDeferredValue(accent);
-  const theme = useMemo(
-    () => createNeoBrutalTheme(deferredAccent),
-    [deferredAccent],
-  );
+  const [accentIndex, setAccentIndex] = useState(() => {
+    const saved =
+      typeof window === "undefined"
+        ? null
+        : window.localStorage.getItem(ACCENT_KEY);
+    const index = saved === null ? 0 : Number(saved);
+
+    return Number.isInteger(index) && index >= 0 && index < ACCENTS.length
+      ? index
+      : 0;
+  });
+
+  const theme = useMemo(() => makeTheme(ACCENTS[accentIndex]), [accentIndex]);
+
+  useEffect(() => {
+    window.localStorage.setItem(ACCENT_KEY, String(accentIndex));
+  }, [accentIndex]);
 
   return (
     <ThemeProvider theme={theme}>
       <GlobalStyles />
-      <Page>
-        <Card>
-          <CardAccent>blunt-ui</CardAccent>
-          <CardBody>
-            <Title>blunt-ui</Title>
-            <Subtitle>
-              A React component library with bold, no-nonsense styling. Thick
-              borders, offset shadows, zero fluff.
-            </Subtitle>
-            <BadgeRow>
-              {BADGES.map((badge) => (
-                <Badge key={badge} variant="primary">
-                  {badge}
-                </Badge>
-              ))}
-            </BadgeRow>
-            <Actions>
-              <Button
-                href="https://blunt-ui-storybook.vercel.app"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open Storybook
-              </Button>
-              <Button
-                variant="secondary"
-                href="https://github.com/katexpl1"
-                target="_blank"
-                rel="noreferrer"
-              >
-                GitHub
-              </Button>
-              <Button
-                variant="secondary"
-                href="https://www.npmjs.com/package/blunt-ui"
-                target="_blank"
-                rel="noreferrer"
-              >
-                npm
-              </Button>
-            </Actions>
-            <ColorPickerRow>
-              <ColorInput
-                id="accent-picker"
-                type="color"
-                value={accent}
-                onChange={(e) => setAccent(e.target.value)}
-              />
-              <ColorPickerLabel htmlFor="accent-picker">
-                Play with colors
-              </ColorPickerLabel>
-            </ColorPickerRow>
-            <Credit>
-              made by{" "}
-              <Link
-                href="https://github.com/katexpl1"
-                variant="subtle"
-                external
-              >
-                kasia kubisiak
-              </Link>
-            </Credit>
-          </CardBody>
-        </Card>
-      </Page>
+      <Landing accentIndex={accentIndex} setAccentIndex={setAccentIndex} />
     </ThemeProvider>
   );
 }

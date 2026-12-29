@@ -8,9 +8,12 @@ export function Toast({
   open,
   onClose,
   message,
-  variant = "info",
+  variant = "neutral",
   duration = 4000,
   position = "bottom-right",
+  className,
+  style,
+  ref,
 }: ToastProps) {
   const [isVisible, setIsVisible] = useState(open);
   const [isClosing, setIsClosing] = useState(false);
@@ -51,6 +54,9 @@ export function Toast({
 
   return createPortal(
     <StyledToast
+      ref={ref}
+      className={className}
+      style={style}
       $position={position}
       $variant={variant}
       $closing={isClosing}

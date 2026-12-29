@@ -65,6 +65,7 @@ const validate = (
 };
 
 export const SignupForm: Story = {
+  parameters: { controls: { disable: true } },
   render: () => {
     // Example usage of useToast hook :)
     const { toast } = useToast();
@@ -139,6 +140,7 @@ export const SignupForm: Story = {
 };
 
 export const WithHelperText: Story = {
+  parameters: { controls: { disable: true } },
   render: () => (
     <Form style={{ width: 320 }}>
       <FormField

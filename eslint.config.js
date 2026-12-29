@@ -49,4 +49,20 @@ export default defineConfig([
       "react-hooks/set-state-in-effect": "off",
     },
   },
+  {
+    // Provider files intentionally export their Context alongside the Provider
+    // (see CLAUDE.md), and test-utils re-exports testing helpers. Fast-refresh
+    // only-components doesn't apply to these.
+    files: ["**/*.provider.tsx", "**/test-utils.tsx"],
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
+  },
+  {
+    // Module augmentation requires an empty extending interface.
+    files: ["**/*.d.ts"],
+    rules: {
+      "@typescript-eslint/no-empty-object-type": "off",
+    },
+  },
 ]);

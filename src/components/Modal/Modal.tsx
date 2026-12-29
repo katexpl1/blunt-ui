@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import {
   Backdrop,
   CloseButton,
@@ -37,11 +38,16 @@ export function Modal({
   closeOnEscape = true,
   ariaLabelledBy,
   ariaDescribedBy,
+  className,
+  style,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const mouseDownTargetRef = useRef<EventTarget | null>(null);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   const titleId = useId();
   const labelledBy = ariaLabelledBy ?? (title ? titleId : undefined);
@@ -152,6 +158,8 @@ export function Modal({
     >
       <Dialog
         ref={dialogRef}
+        className={className}
+        style={style}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
@@ -164,7 +172,7 @@ export function Modal({
         <ModalHeader>
           {title && <ModalTitle id={titleId}>{title}</ModalTitle>}
           <CloseButton onClick={onClose} aria-label="Close modal">
-            ×
+            <X size={18} aria-hidden />
           </CloseButton>
         </ModalHeader>
 

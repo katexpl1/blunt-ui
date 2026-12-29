@@ -1,19 +1,24 @@
-import styled, { css } from "styled-components";
-import type { DefaultTheme } from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 import type { ButtonVariant, ButtonSize } from "./Button.types";
 
-const brutalVariant = (theme: DefaultTheme, bg: string, color: string) => css`
-  background-color: ${bg};
-  color: ${color};
-  border: ${theme.brutalism!.borderWidth} solid ${theme.colors.neutral[900]};
-  box-shadow: ${theme.brutalism!.shadowOffset} ${theme.brutalism!.shadowOffset}
-    0 ${theme.colors.neutral[900]};
-  transition:
-    transform 0.1s,
-    box-shadow 0.1s;
-  &:hover:not(:disabled) {
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 ${theme.colors.neutral[900]};
+const spin = keyframes`
+  to {
+    transform: rotate(360deg);
+  }
+`;
+
+/** Inline loading spinner that inherits the button's text colour and size. */
+export const ButtonSpinner = styled.span`
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ${spin} 0.6s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 1.4s;
   }
 `;
 
@@ -24,14 +29,21 @@ export const StyledButton = styled.button<{
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: ${({ theme }) => theme.spacing[2]};
+  border: ${({ theme }) => theme.borders.thin} solid transparent;
   border-radius: ${({ theme }) => theme.radius.md};
   font-weight: ${({ theme }) => theme.fontWeights.semibold};
+  line-height: ${({ theme }) => theme.lineHeights.tight};
   cursor: pointer;
   text-decoration: none;
   touch-action: manipulation;
+  transition:
+    background-color ${({ theme }) => theme.transitions.fast},
+    border-color ${({ theme }) => theme.transitions.fast},
+    box-shadow ${({ theme }) => theme.transitions.fast};
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary[500]};
+    outline: 2px solid ${({ theme }) => theme.colors.focusRing};
     outline-offset: 2px;
   }
 
@@ -41,60 +53,70 @@ export const StyledButton = styled.button<{
   }
 
   ${({ $variant, theme }) => {
-    if (theme.brutalism) {
-      const styles: Record<ButtonVariant, ReturnType<typeof css>> = {
-        primary: brutalVariant(
-          theme,
-          theme.colors.primary[500],
-          theme.colors.primary.contrast,
-        ),
-        secondary: brutalVariant(
-          theme,
-          theme.colors.neutral[100],
-          theme.colors.neutral[900],
-        ),
-        outline: brutalVariant(
-          theme,
-          theme.colors.neutral[0],
-          theme.colors.neutral[900],
-        ),
-      };
-
-      return styles[$variant];
-    }
-
-    const styles: Record<ButtonVariant, ReturnType<typeof css>> = {
+    const variants: Record<ButtonVariant, ReturnType<typeof css>> = {
       primary: css`
-        background-color: ${theme.colors.primary[500]};
-        color: ${theme.colors.neutral[0]};
-        border: none;
+        background-color: ${theme.colors.accent};
+        color: ${theme.colors.textOnAccent};
+        box-shadow: ${theme.shadows.sm};
         &:hover:not(:disabled) {
-          background-color: ${theme.colors.primary[700]};
+          background-color: ${theme.colors.accentHover};
+        }
+        &:active:not(:disabled) {
+          background-color: ${theme.colors.accentActive};
         }
       `,
       secondary: css`
-        background-color: ${theme.colors.neutral[200]};
-        color: ${theme.colors.neutral[600]};
-        border: none;
+        background-color: ${theme.colors.surfaceMuted};
+        color: ${theme.colors.text};
         &:hover:not(:disabled) {
-          background-color: ${theme.colors.neutral[300]};
+          background-color: color-mix(
+            in srgb,
+            ${theme.colors.text} 10%,
+            ${theme.colors.surfaceMuted}
+          );
+        }
+        &:active:not(:disabled) {
+          background-color: color-mix(
+            in srgb,
+            ${theme.colors.text} 16%,
+            ${theme.colors.surfaceMuted}
+          );
         }
       `,
       outline: css`
         background-color: transparent;
-        color: ${theme.colors.primary[500]};
-        border: 2px solid ${theme.colors.primary[500]};
+        color: ${theme.colors.accent};
+        border-width: ${theme.borders.thick};
+        border-color: ${theme.colors.accent};
         &:hover:not(:disabled) {
-          background-color: ${theme.colors.primary[50]};
+          background-color: ${theme.colors.accentSubtle};
+        }
+      `,
+      danger: css`
+        background-color: ${theme.colors.danger.subtle};
+        color: ${theme.colors.danger.solid};
+        &:hover:not(:disabled) {
+          background-color: color-mix(
+            in srgb,
+            ${theme.colors.danger.solid} 14%,
+            ${theme.colors.danger.subtle}
+          );
+        }
+        &:active:not(:disabled) {
+          background-color: color-mix(
+            in srgb,
+            ${theme.colors.danger.solid} 22%,
+            ${theme.colors.danger.subtle}
+          );
         }
       `,
     };
 
-    return styles[$variant];
+    return variants[$variant];
   }}
 
   ${({ $size, theme }) => {
-    const styles: Record<ButtonSize, ReturnType<typeof css>> = {
+    const sizes: Record<ButtonSize, ReturnType<typeof css>> = {
       sm: css`
         padding: ${theme.spacing[1]} ${theme.spacing[3]};
         font-size: ${theme.fontSizes.sm};
@@ -109,6 +131,6 @@ export const StyledButton = styled.button<{
       `,
     };
 
-    return styles[$size];
+    return sizes[$size];
   }}
 `;

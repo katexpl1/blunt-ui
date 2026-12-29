@@ -45,6 +45,9 @@ export interface TableProps<
   bordered?: boolean;
   stickyHeader?: boolean;
   stickyPagination?: boolean;
+  /** Caps the scroll area height (px number or CSS value). Needed for
+   *  `stickyHeader` to have room to scroll. */
+  maxHeight?: number | string;
   caption?: string;
   emptyMessage?: string;
   loading?: boolean;

@@ -35,6 +35,7 @@ describe("Textarea", () => {
 
   it("renders all sizes without errors", () => {
     const { rerender } = render(<Textarea size="sm" />);
+
     rerender(<Textarea size="md" />);
     rerender(<Textarea size="lg" />);
     expect(screen.getByRole("textbox")).toBeInTheDocument();

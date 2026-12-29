@@ -25,6 +25,7 @@ describe("Radio component", () => {
 
   it("calls onChange when clicked", () => {
     const handleChange = jest.fn();
+
     render(<Radio label="Option A" onChange={handleChange} />);
     fireEvent.click(screen.getByRole("radio"));
     expect(handleChange).toHaveBeenCalledTimes(1);

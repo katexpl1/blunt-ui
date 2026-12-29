@@ -17,59 +17,20 @@ const fadeOut = keyframes`
   to   { opacity: 0; }
 `;
 
-const brutalToast = (theme: DefaultTheme, bg: string, accent: string) => css`
-  background: ${bg};
-  border: ${theme.brutalism!.borderWidth} solid ${accent};
-  box-shadow: ${theme.brutalism!.shadowOffset} ${theme.brutalism!.shadowOffset}
-    0 ${accent};
-`;
-
 function toastVariantStyles(variant: ToastVariant, theme: DefaultTheme) {
-  if (theme.brutalism) {
-    const variants: Record<ToastVariant, ReturnType<typeof css>> = {
-      success: brutalToast(
-        theme,
-        theme.colors.success[50],
-        theme.colors.success[500],
-      ),
-      error: brutalToast(
-        theme,
-        theme.colors.error[50],
-        theme.colors.error[500],
-      ),
-      warning: brutalToast(
-        theme,
-        theme.colors.warning[50],
-        theme.colors.warning[500],
-      ),
-      info: brutalToast(theme, theme.colors.info[50], theme.colors.info[500]),
-    };
-    return variants[variant];
-  }
+  // Neutral surface for every toast; the status is carried only by the
+  // coloured left strip. The "neutral" variant has no status colour at all.
+  const stripColor =
+    variant === "neutral"
+      ? theme.colors.borderStrong
+      : theme.colors[variant === "error" ? "danger" : variant].solid;
 
-  const variants: Record<ToastVariant, ReturnType<typeof css>> = {
-    success: css`
-      background: ${theme.colors.success[50]};
-      border-left: ${theme.spacing[1]} solid ${theme.colors.success[500]};
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-    `,
-    error: css`
-      background: ${theme.colors.error[50]};
-      border-left: ${theme.spacing[1]} solid ${theme.colors.error[500]};
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-    `,
-    warning: css`
-      background: ${theme.colors.warning[50]};
-      border-left: ${theme.spacing[1]} solid ${theme.colors.warning[500]};
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-    `,
-    info: css`
-      background: ${theme.colors.info[50]};
-      border-left: ${theme.spacing[1]} solid ${theme.colors.info[500]};
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-    `,
-  };
-  return variants[variant];
+  return css`
+    background: ${theme.colors.surfaceRaised};
+    border: ${theme.borders.thin} solid ${theme.colors.border};
+    border-left: ${theme.spacing[1]} solid ${stripColor};
+    box-shadow: ${theme.shadows.md};
+  `;
 }
 
 const toastContentStyles = css`
@@ -191,6 +152,7 @@ export const ToastStack = styled.div<{ $position: ToastPosition }>`
         align-items: flex-start;
       `,
     };
+
     return styles[$position];
   }}
 
@@ -207,10 +169,9 @@ export const ToastMessage = styled.p`
   flex: 1;
   margin: 0;
   font-size: ${({ theme }) => theme.fontSizes.sm};
-  font-weight: ${({ theme }) =>
-    theme.brutalism ? theme.fontWeights.semibold : theme.fontWeights.normal};
-  line-height: 1.5;
-  color: ${({ theme }) => theme.colors.neutral[900]};
+  font-weight: ${({ theme }) => theme.fontWeights.medium};
+  line-height: ${({ theme }) => theme.lineHeights.normal};
+  color: ${({ theme }) => theme.colors.text};
 `;
 
 export const CloseButton = styled.button`
@@ -224,15 +185,18 @@ export const CloseButton = styled.button`
   background: none;
   cursor: pointer;
   border-radius: ${({ theme }) => theme.radius.md};
-  color: ${({ theme }) => theme.colors.neutral[500]};
+  color: ${({ theme }) => theme.colors.textMuted};
+  transition:
+    background-color ${({ theme }) => theme.transitions.fast},
+    color ${({ theme }) => theme.transitions.fast};
 
   &:hover {
-    background-color: rgba(0, 0, 0, 0.06);
-    color: ${({ theme }) => theme.colors.neutral[900]};
+    background-color: ${({ theme }) => theme.colors.surfaceSunken};
+    color: ${({ theme }) => theme.colors.text};
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary[500]};
+    outline: 2px solid ${({ theme }) => theme.colors.focusRing};
     outline-offset: 2px;
   }
 `;
